@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Portafolio de Daniel Romero, estudiante de Economía en la UNFV. Análisis de datos para banca, finanzas y riesgo.">
+  <meta name="theme-color" content="#101b2e">
+  <title>Daniel Romero · Análisis de datos y economía</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="portfolio.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="identity" href="#inicio"><span class="monogram" aria-hidden="true">DR</span>Daniel Romero</a>
+      <nav aria-label="Principal"><a href="#analisis">Análisis</a><a href="#ia">IA aplicada</a><a href="#proyectos">Proyectos</a></nav>
+      <a class="profile" href="https://github.com/Bot-tesla369">GitHub</a>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <section class="wrap hero" aria-labelledby="titulo">
+      <div>
+        <p class="label">Economía · UNFV</p>
+        <h1 id="titulo">Análisis de datos<br>para <em>banca.</em></h1>
+        <p class="intro">Soy Daniel Romero, estudiante de Economía. Me interesa usar datos para entender el riesgo crediticio, la rentabilidad y la evolución del crédito en el Perú.</p>
+        <a class="button" href="#analisis">Explorar el portafolio</a>
+      </div>
+      <figure class="chart-panel">
+        <figcaption>
+          <p class="chart-kicker">Demo interactiva · Datos simulados</p>
+          <h2>Morosidad de la cartera</h2>
+          <p class="chart-description">Créditos atrasados como porcentaje de los créditos directos.</p>
+        </figcaption>
+        <div class="chart-content" hidden>
+          <fieldset class="segments">
+            <legend class="visually-hidden">Tipo de crédito</legend>
+            <label><input type="radio" name="segment" value="consumo" checked><span>Consumo</span></label>
+            <label><input type="radio" name="segment" value="mype"><span>MYPE</span></label>
+            <label><input type="radio" name="segment" value="hipotecario"><span>Hipotecario</span></label>
+          </fieldset>
+          <div class="chart-summary" aria-live="polite">
+            <strong id="latest-rate"></strong>
+            <span id="rate-change"></span>
+          </div>
+          <canvas id="risk-chart" role="img" aria-describedby="chart-summary"></canvas>
+          <p id="chart-summary" class="visually-hidden"></p>
+          <details class="chart-data">
+            <summary>Ver datos del gráfico</summary>
+            <table><thead><tr><th scope="col">Período</th><th scope="col">Morosidad</th></tr></thead><tbody id="chart-rows"></tbody></table>
+          </details>
+        </div>
+        <noscript><p>Activa JavaScript para explorar los segmentos del gráfico.</p></noscript>
+      </figure>
+    </section>
+
+    <section class="wrap section" id="analisis" aria-labelledby="analisis-titulo">
+      <div class="section-heading">
+        <h2 id="analisis-titulo">Análisis financiero</h2>
+        <p>Casos en preparación con enfoque en la banca peruana.</p>
+      </div>
+      <div class="case-grid">
+        <article class="card">
+          <p class="label">Riesgo crediticio</p>
+          <h3>Morosidad por tipo de crédito</h3>
+          <p>¿En qué segmentos aumentó más la proporción de créditos atrasados?</p>
+          <details><summary>Ver enfoque</summary><p>Comparar series mensuales por segmento y medir cambios en puntos porcentuales. Revisar la definición de morosidad y la comparabilidad de las series.</p></details>
+        </article>
+        <article class="card">
+          <p class="label">Rentabilidad</p>
+          <h3>Comparación de bancos</h3>
+          <p>¿Cómo evolucionó el retorno sobre patrimonio (ROE) de dos bancos?</p>
+          <details><summary>Ver enfoque</summary><p>Usar estados financieros comparables y descomponer el ROE en margen neto, rotación de activos y apalancamiento.</p></details>
+        </article>
+        <article class="card">
+          <p class="label">Coyuntura monetaria</p>
+          <h3>Tasas y colocaciones</h3>
+          <p>¿Cómo evolucionaron las tasas de crédito y las colocaciones durante un ciclo monetario?</p>
+          <details><summary>Ver enfoque</summary><p>Alinear series por período y segmento. Comparar tasas y crecimiento del saldo de créditos con un análisis descriptivo.</p></details>
+        </article>
+      </div>
+      <p class="source">Fuente prevista para los casos bancarios · <a href="https://www.sbs.gob.pe/publicaciones/boletines-estadisticos">Boletines de la SBS</a></p>
+    </section>
+
+    <section class="ai-section" id="ia" aria-labelledby="ia-titulo">
+      <div class="wrap section">
+        <div class="section-heading"><h2 id="ia-titulo">Flujos de trabajo con IA</h2><p>Herramientas para coordinar agentes y convertir tareas repetidas en procedimientos reutilizables.</p></div>
+        <div class="ai-grid">
+          <article class="card"><h3><a href="https://github.com/Bot-tesla369/VectorIA">VectorIA</a></h3><p>Aplicación de escritorio para asignar roles a agentes, seguir sus conversaciones y revisar su avance desde un tablero.</p></article>
+          <article class="card"><h3><a href="https://github.com/Bot-tesla369/Plugins-for-IA">Plugins for IA</a></h3><p>Colección de skills para tareas como preparar vocabulario y organizar el diseño y la revisión de agentes y plugins.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section extras" id="proyectos" aria-labelledby="proyectos-titulo">
+      <div class="section-heading"><h2 id="proyectos-titulo">Otros proyectos</h2></div>
+      <ul>
+        <li><a href="https://github.com/Bot-tesla369/Mosaic-Backend">Mosaic</a><span>Selector visual de bóvedas de Obsidian</span></li>
+        <li><a href="https://github.com/Bot-tesla369/BentoVault">BentoVault</a><span>Personalización de la interfaz de Obsidian</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-inner"><span>Daniel Romero · Economía, UNFV</span><a href="https://github.com/Bot-tesla369">Perfil de GitHub</a></div></footer>
+</body>
+</html>
