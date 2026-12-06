@@ -1,108 +1,103 @@
 "use strict";
 
-const periods = ["Ene", "Feb", "Mar", "Abr", "May", "Jun"];
-const segments = {
-  consumo: { name: "Consumo", rates: [3.1, 3.2, 3.5, 3.4, 3.7, 3.8] },
-  mype: { name: "MYPE", rates: [5.8, 5.7, 5.9, 6.2, 6.1, 6.4] },
-  hipotecario: { name: "Hipotecario", rates: [2.6, 2.5, 2.5, 2.4, 2.3, 2.3] },
-};
-const rateFormat = new Intl.NumberFormat("es-PE", {
-  style: "percent",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
-const changeFormat = new Intl.NumberFormat("es-PE", {
-  signDisplay: "exceptZero",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
+const chartContent = document.querySelector(".chart-content");
 const canvas = document.querySelector("#risk-chart");
 const context = canvas.getContext("2d");
-const inputs = document.querySelectorAll('input[name="segment"]');
-const formatRate = (rate) => rateFormat.format(rate / 100);
+const ranges = document.querySelectorAll('input[name="periodo"]');
+const monthYear = new Intl.DateTimeFormat("es-PE", { month: "short", year: "numeric", timeZone: "UTC" });
+const rateFormat = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const formatRate = (rate) => rateFormat.format(rate) + " %";
+const formatMonth = (month) => monthYear.format(new Date(month + "-01T00:00:00Z"));
+let selectedRows = [];
 
-function drawChart(rates) {
-  if (!context) return;
-
+function drawChart() {
   const { width, height } = canvas.getBoundingClientRect();
-  if (!width || !height) return;
+  if (!width || !height || selectedRows.length < 2) return;
+
   const density = window.devicePixelRatio || 1;
   canvas.width = Math.round(width * density);
   canvas.height = Math.round(height * density);
   context.setTransform(density, 0, 0, density, 0, 0);
 
-  const left = 32;
-  const right = width - 14;
-  const top = 10;
-  const bottom = height - 24;
-  const x = (index) => left + (right - left) * index / (periods.length - 1);
-  const y = (rate) => bottom - (bottom - top) * rate / 8;
+  const left = 28;
+  const right = width - 13;
+  const top = 12;
+  const bottom = height - 25;
+  const x = (index) => left + (right - left) * index / (selectedRows.length - 1);
+  const y = (rate) => bottom - (bottom - top) * (rate - 2) / 3;
 
-  context.font = "12px system-ui";
-  context.fillStyle = "#c3cfe2";
-  context.strokeStyle = "#40536f";
+  context.font = "11px ui-monospace, monospace";
+  context.fillStyle = "#a9afbd";
+  context.strokeStyle = "#28382f";
   context.lineWidth = 1;
   context.textBaseline = "middle";
-  for (const tick of [0, 2, 4, 6, 8]) {
+  for (const tick of [2, 3, 4, 5]) {
     context.fillText(tick + "%", 0, y(tick));
     context.beginPath();
     context.moveTo(left, y(tick));
     context.lineTo(right, y(tick));
     context.stroke();
   }
-  context.textAlign = "center";
-  periods.forEach((period, index) => context.fillText(period, x(index), height - 8));
+
+  const lastIndex = selectedRows.length - 1;
+  for (const index of [0, Math.round(lastIndex / 2), lastIndex]) {
+    context.textAlign = index === 0 ? "left" : index === lastIndex ? "right" : "center";
+    context.fillText(formatMonth(selectedRows[index][0]), x(index), height - 9);
+  }
 
   const line = new Path2D();
-  line.moveTo(x(0), y(rates[0]));
-  rates.forEach((rate, index) => line.lineTo(x(index), y(rate)));
+  line.moveTo(left, y(selectedRows[0][1]));
+  selectedRows.forEach(([, rate], index) => line.lineTo(x(index), y(rate)));
   const area = new Path2D(line);
   area.lineTo(right, bottom);
   area.lineTo(left, bottom);
   area.closePath();
+
   const fill = context.createLinearGradient(0, top, 0, bottom);
-  fill.addColorStop(0, "#8bf1c555");
-  fill.addColorStop(1, "#8bf1c505");
+  fill.addColorStop(0, "#8bffd345");
+  fill.addColorStop(1, "#8bffd304");
   context.fillStyle = fill;
   context.fill(area);
-  context.strokeStyle = "#8bf1c5";
+  context.strokeStyle = "#8bffd3";
   context.lineWidth = 2.5;
+  context.lineJoin = "round";
   context.stroke(line);
-  context.fillStyle = "#8bf1c5";
-  rates.forEach((rate, index) => {
-    context.beginPath();
-    context.arc(x(index), y(rate), 3, 0, Math.PI * 2);
-    context.fill();
-  });
+  context.fillStyle = "#8bffd3";
+  context.beginPath();
+  context.arc(right, y(selectedRows[lastIndex][1]), 3.5, 0, 2 * Math.PI);
+  context.fill();
 }
 
-function selectedSegment() {
-  return segments[document.querySelector('input[name="segment"]:checked').value];
-}
+function updateChart(event) {
+  const range = document.querySelector('input[name="periodo"]:checked').value;
+  selectedRows = range === "all" ? morosidad : morosidad.slice(-Number(range));
+  const [peakMonth, peak] = selectedRows.reduce((highest, row) => row[1] > highest[1] ? row : highest);
+  document.querySelector("#chart-summary").textContent = "Máximo del período " + formatRate(peak) + " · " + formatMonth(peakMonth);
 
-function updateChart() {
-  const { name, rates } = selectedSegment();
-  const latest = rates[rates.length - 1];
-  const change = Math.round((latest - rates[0]) * 10) / 10;
-  document.querySelector("#latest-rate").textContent = formatRate(latest);
-  document.querySelector("#rate-change").textContent = "Junio · " + changeFormat.format(change) + " pp desde enero";
-  document.querySelector("#chart-summary").textContent =
-    "Datos simulados de " + name + ", de " + formatRate(rates[0]) + " en enero a " + formatRate(latest) + " en junio.";
-  const rows = rates.map((rate, index) => {
+  const rows = selectedRows.map(([month, rate]) => {
     const row = document.createElement("tr");
-    const period = document.createElement("th");
-    period.scope = "row";
-    period.textContent = periods[index];
-    const value = document.createElement("td");
-    value.textContent = formatRate(rate);
-    row.append(period, value);
+    const monthCell = document.createElement("th");
+    monthCell.scope = "row";
+    monthCell.textContent = formatMonth(month);
+    const rateCell = document.createElement("td");
+    rateCell.textContent = formatRate(rate);
+    row.append(monthCell, rateCell);
     return row;
   });
   document.querySelector("#chart-rows").replaceChildren(...rows);
-  drawChart(rates);
+  drawChart();
+
+  if (event && !reducedMotion.matches) {
+    canvas.getAnimations().forEach((animation) => animation.cancel());
+    canvas.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 210, easing: "ease-out" });
+  }
 }
 
-document.querySelector(".chart-content").hidden = false;
-inputs.forEach((input) => input.addEventListener("change", updateChart));
-window.addEventListener("resize", () => drawChart(selectedSegment().rates));
-updateChart();
+if (context && typeof morosidad !== "undefined" && morosidad.length > 1) {
+  chartContent.hidden = false;
+  updateChart();
+  document.querySelector("#chart-fallback").hidden = true;
+  ranges.forEach((input) => input.addEventListener("change", updateChart));
+  new ResizeObserver(drawChart).observe(canvas);
+}

@@ -2,105 +2,148 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Portafolio de Daniel Romero, estudiante de Economía en la UNFV. Análisis de datos para banca, finanzas y riesgo.">
-  <meta name="theme-color" content="#101b2e">
-  <title>Daniel Romero · Análisis de datos y economía</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portafolio de Daniel Romero, estudiante de Economía en la UNFV. Análisis de datos para banca, finanzas y riesgo en el Perú.">
+  <meta name="theme-color" content="#000000">
+  <title>Daniel Romero · Economía y análisis de datos</title>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="morosidad-data.js"></script>
   <script defer src="portfolio.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#inicio">Saltar al contenido</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="identity" href="#inicio"><span class="monogram" aria-hidden="true">DR</span>Daniel Romero</a>
-      <nav aria-label="Principal"><a href="#analisis">Análisis</a><a href="#ia">IA aplicada</a><a href="#proyectos">Proyectos</a></nav>
-      <a class="profile" href="https://github.com/Bot-tesla369">GitHub</a>
+      <nav aria-label="Principal">
+        <a href="#analisis">Análisis</a>
+        <a href="#herramientas">Herramientas</a>
+        <a href="#proyectos">Desarrollo</a>
+      </nav>
+      <a class="profile" href="https://github.com/Bot-tesla369">GitHub <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
   <main id="inicio">
     <section class="wrap hero" aria-labelledby="titulo">
-      <div>
-        <p class="label">Economía · UNFV</p>
-        <h1 id="titulo">Análisis de datos<br>para <em>banca.</em></h1>
-        <p class="intro">Soy Daniel Romero, estudiante de Economía. Me interesa usar datos para entender el riesgo crediticio, la rentabilidad y la evolución del crédito en el Perú.</p>
-        <a class="button" href="#analisis">Explorar el portafolio</a>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Estudiante de Economía · UNFV</p>
+        <h1 id="titulo">Datos para entender <em>la banca peruana.</em></h1>
+        <p class="intro">Analizo el riesgo crediticio, la rentabilidad bancaria y las tasas de interés con datos públicos, estadística y notebooks reproducibles.</p>
+        <a class="button" href="#analisis">Explorar los tres casos <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="chart-panel">
         <figcaption>
-          <p class="chart-kicker">Demo interactiva · Datos simulados</p>
-          <h2>Morosidad de la cartera</h2>
-          <p class="chart-description">Créditos atrasados como porcentaje de los créditos directos.</p>
+          <p class="eyebrow">Riesgo crediticio <span aria-hidden="true">/</span> BCRPData</p>
+          <h2>Morosidad neta bancaria</h2>
+          <p class="chart-description">Cartera atrasada neta sobre colocaciones netas.</p>
         </figcaption>
+        <div class="chart-summary">
+          <strong>2,76<span> %</span></strong>
+          <span>Septiembre de 2026</span>
+        </div>
+        <img id="chart-fallback" src="assets/morosidad.webp" width="760" height="304" alt="Morosidad neta entre 2018 y 2026. Alcanzó 4,57 % en mayo de 2024 y cerró en 2,76 %.">
         <div class="chart-content" hidden>
-          <fieldset class="segments">
-            <legend class="visually-hidden">Tipo de crédito</legend>
-            <label><input type="radio" name="segment" value="consumo" checked><span>Consumo</span></label>
-            <label><input type="radio" name="segment" value="mype"><span>MYPE</span></label>
-            <label><input type="radio" name="segment" value="hipotecario"><span>Hipotecario</span></label>
+          <fieldset class="ranges">
+            <legend class="visually-hidden">Período del gráfico de morosidad</legend>
+            <label><input type="radio" name="periodo" value="12"><span>12 meses</span></label>
+            <label><input type="radio" name="periodo" value="36"><span>36 meses</span></label>
+            <label><input type="radio" name="periodo" value="all" checked><span>Serie completa</span></label>
           </fieldset>
-          <div class="chart-summary" aria-live="polite">
-            <strong id="latest-rate"></strong>
-            <span id="rate-change"></span>
-          </div>
-          <canvas id="risk-chart" role="img" aria-describedby="chart-summary"></canvas>
-          <p id="chart-summary" class="visually-hidden"></p>
+          <canvas id="risk-chart" role="img" aria-label="Evolución mensual de la morosidad neta" aria-describedby="chart-summary"></canvas>
+          <p id="chart-summary" class="chart-note" aria-live="polite"></p>
           <details class="chart-data">
-            <summary>Ver datos del gráfico</summary>
-            <table><thead><tr><th scope="col">Período</th><th scope="col">Morosidad</th></tr></thead><tbody id="chart-rows"></tbody></table>
+            <summary>Ver datos mensuales</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de morosidad por mes">
+              <table>
+                <thead><tr><th scope="col">Mes</th><th scope="col">Morosidad neta</th></tr></thead>
+                <tbody id="chart-rows"></tbody>
+              </table>
+            </div>
           </details>
         </div>
-        <noscript><p>Activa JavaScript para explorar los segmentos del gráfico.</p></noscript>
       </figure>
     </section>
 
     <section class="wrap section" id="analisis" aria-labelledby="analisis-titulo">
       <div class="section-heading">
         <h2 id="analisis-titulo">Análisis financiero</h2>
-        <p>Casos en preparación con enfoque en la banca peruana.</p>
+        <p>Tres estudios de banca peruana con series mensuales de BCRPData.</p>
       </div>
       <div class="case-grid">
-        <article class="card">
-          <p class="label">Riesgo crediticio</p>
-          <h3>Morosidad por tipo de crédito</h3>
-          <p>¿En qué segmentos aumentó más la proporción de créditos atrasados?</p>
-          <details><summary>Ver enfoque</summary><p>Comparar series mensuales por segmento y medir cambios en puntos porcentuales. Revisar la definición de morosidad y la comparabilidad de las series.</p></details>
+        <article class="case-card risk">
+          <div class="case-intro">
+            <p class="eyebrow">Riesgo crediticio · 2018–2026</p>
+            <h3>Morosidad de la banca peruana</h3>
+            <p>Separo los cambios dentro de cada banco de los cambios en su participación en el crédito.</p>
+          </div>
+          <img src="assets/morosidad.webp" width="760" height="304" loading="lazy" alt="Serie de morosidad neta mensual entre 2018 y 2026, con máximo en mayo de 2024.">
+          <div class="case-result">
+            <strong>4,57 %</strong>
+            <p>Máximo de morosidad neta en mayo de 2024. Los cambios dentro de los bancos explican casi toda la variación del indicador.</p>
+          </div>
+          <div class="case-links">
+            <a href="https://github.com/Bot-tesla369/morosidad-banca-peruana">Ver proyecto<span class="visually-hidden"> de morosidad</span> <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/Bot-tesla369/morosidad-banca-peruana/blob/main/notebooks/01_morosidad_bancaria.ipynb">Notebook<span class="visually-hidden"> de morosidad</span></a>
+          </div>
         </article>
-        <article class="card">
-          <p class="label">Rentabilidad</p>
-          <h3>Comparación de bancos</h3>
-          <p>¿Cómo evolucionó el retorno sobre patrimonio (ROE) de dos bancos?</p>
-          <details><summary>Ver enfoque</summary><p>Usar estados financieros comparables y descomponer el ROE en margen neto, rotación de activos y apalancamiento.</p></details>
+        <article class="case-card profits">
+          <div class="case-intro">
+            <p class="eyebrow">Rentabilidad · 2010–2026</p>
+            <h3>Rentabilidad de los bancos peruanos</h3>
+            <p>Comparo la utilidad acumulada en períodos equivalentes, el aporte por banco y su asociación con la eficiencia.</p>
+          </div>
+          <img src="assets/rentabilidad.webp" width="760" height="304" loading="lazy" alt="Utilidad del sistema de enero a septiembre de cada año, con una caída en 2020 y una recuperación posterior.">
+          <div class="case-result">
+            <strong>S/ 12 376 millones</strong>
+            <p>Utilidad acumulada entre enero y septiembre de 2026, 77 % superior al mismo tramo de 2019, en soles corrientes.</p>
+          </div>
+          <div class="case-links">
+            <a href="https://github.com/Bot-tesla369/rentabilidad-bancos-peruanos">Ver proyecto<span class="visually-hidden"> de rentabilidad</span> <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/Bot-tesla369/rentabilidad-bancos-peruanos/blob/main/notebooks/01_rentabilidad_bancaria.ipynb">Notebook<span class="visually-hidden"> de rentabilidad</span></a>
+          </div>
         </article>
-        <article class="card">
-          <p class="label">Coyuntura monetaria</p>
-          <h3>Tasas y colocaciones</h3>
-          <p>¿Cómo evolucionaron las tasas de crédito y las colocaciones durante un ciclo monetario?</p>
-          <details><summary>Ver enfoque</summary><p>Alinear series por período y segmento. Comparar tasas y crecimiento del saldo de créditos con un análisis descriptivo.</p></details>
+        <article class="case-card rates">
+          <div class="case-intro">
+            <p class="eyebrow">Política monetaria · 2003–2026</p>
+            <h3>Tasas hipotecarias en soles</h3>
+            <p>Estimo con qué rezago se mueve la tasa hipotecaria cuando cambia la tasa de referencia del BCRP.</p>
+          </div>
+          <img src="assets/tasas.webp" width="760" height="304" loading="lazy" alt="Tasa hipotecaria y tasa de referencia desde 2010. La tasa hipotecaria presenta menor amplitud.">
+          <div class="case-result">
+            <strong>0,61 pp</strong>
+            <p>Cambio hipotecario estimado a 24 meses por cada punto de la tasa de referencia, en la muestra desde 2010. Asociación estadística.</p>
+          </div>
+          <div class="case-links">
+            <a href="https://github.com/Bot-tesla369/tasas-colocaciones-hipotecarias-peru">Ver proyecto<span class="visually-hidden"> de tasas hipotecarias</span> <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/Bot-tesla369/tasas-colocaciones-hipotecarias-peru/blob/main/notebooks/01_tasas_hipotecarias.ipynb">Notebook<span class="visually-hidden"> de tasas hipotecarias</span></a>
+          </div>
         </article>
       </div>
-      <p class="source">Fuente prevista para los casos bancarios · <a href="https://www.sbs.gob.pe/publicaciones/boletines-estadisticos">Boletines de la SBS</a></p>
+      <p class="source">Datos originales en <a href="https://estadisticas.bcrp.gob.pe/estadisticas/series/">BCRPData</a>. Cada repositorio incluye su método, datos y limitaciones.</p>
     </section>
 
-    <section class="ai-section" id="ia" aria-labelledby="ia-titulo">
-      <div class="wrap section">
-        <div class="section-heading"><h2 id="ia-titulo">Flujos de trabajo con IA</h2><p>Herramientas para coordinar agentes y convertir tareas repetidas en procedimientos reutilizables.</p></div>
-        <div class="ai-grid">
-          <article class="card"><h3><a href="https://github.com/Bot-tesla369/VectorIA">VectorIA</a></h3><p>Aplicación de escritorio para asignar roles a agentes, seguir sus conversaciones y revisar su avance desde un tablero.</p></article>
-          <article class="card"><h3><a href="https://github.com/Bot-tesla369/Plugins-for-IA">Plugins for IA</a></h3><p>Colección de skills para tareas como preparar vocabulario y organizar el diseño y la revisión de agentes y plugins.</p></article>
-        </div>
-      </div>
+    <section class="wrap section" id="herramientas" aria-labelledby="herramientas-titulo">
+      <div class="section-heading"><h2 id="herramientas-titulo">Herramientas de análisis</h2></div>
+      <dl class="tool-grid">
+        <div><dt>SQL y Python</dt><dd>Consultas con SQLite, limpieza y análisis con pandas y NumPy, gráficos con Matplotlib y econometría con statsmodels.</dd></div>
+        <div><dt>R y RStudio</dt><dd>Manipulación, visualización y series temporales con dplyr, tidyr, ggplot2 y forecast.</dd></div>
+        <div><dt>Excel y Power BI</dt><dd>Tablas dinámicas para explorar indicadores y dashboards para comunicar resultados.</dd></div>
+        <div><dt>IA y automatización</dt><dd>Uso ChatGPT, Claude Code, Gemini para Workspace, Antigravity y APIs de IA como apoyo para programar y documentar.</dd></div>
+      </dl>
     </section>
 
-    <section class="wrap section extras" id="proyectos" aria-labelledby="proyectos-titulo">
-      <div class="section-heading"><h2 id="proyectos-titulo">Otros proyectos</h2></div>
-      <ul>
-        <li><a href="https://github.com/Bot-tesla369/Mosaic-Backend">Mosaic</a><span>Selector visual de bóvedas de Obsidian</span></li>
-        <li><a href="https://github.com/Bot-tesla369/BentoVault">BentoVault</a><span>Personalización de la interfaz de Obsidian</span></li>
+    <section class="wrap section" id="proyectos" aria-labelledby="proyectos-titulo">
+      <div class="section-heading"><h2 id="proyectos-titulo">Proyectos de desarrollo</h2></div>
+      <ul class="project-list">
+        <li><a href="https://github.com/Bot-tesla369/VectorIA">VectorIA <span aria-hidden="true">↗</span></a><span>Aplicación de escritorio para coordinar agentes de IA.</span></li>
+        <li><a href="https://github.com/Bot-tesla369/Plugins-for-IA">Plugins for IA <span aria-hidden="true">↗</span></a><span>Skills para documentar y automatizar flujos de trabajo.</span></li>
+        <li><a href="https://github.com/Bot-tesla369/Mosaic-Backend">Mosaic <span aria-hidden="true">↗</span></a><span>Selector visual de bóvedas de Obsidian.</span></li>
+        <li><a href="https://github.com/Bot-tesla369/BentoVault">BentoVault <span aria-hidden="true">↗</span></a><span>Plugin para personalizar la interfaz de Obsidian.</span></li>
       </ul>
     </section>
   </main>
 
-  <footer><div class="wrap footer-inner"><span>Daniel Romero · Economía, UNFV</span><a href="https://github.com/Bot-tesla369">Perfil de GitHub</a></div></footer>
+  <footer><div class="wrap footer-inner"><span>Daniel Romero · Economía, UNFV</span><a href="https://github.com/Bot-tesla369">Perfil de GitHub ↗</a></div></footer>
 </body>
 </html>
