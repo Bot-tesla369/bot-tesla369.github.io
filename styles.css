@@ -87,7 +87,7 @@ thead { position: sticky; top: 0; background: var(--panel); }
 .case-links a:last-child { color: var(--muted); }
 .source { margin-top: 1.05rem; }
 .source a { color: var(--ink); }
-.tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .tool-grid > div { border-top: 1px solid #4b5d55; padding: 1rem .35rem 0 0; }
 .tool-grid dt { color: var(--mint); font-weight: 680; margin-bottom: .4rem; }
 .tool-grid dd, .project-list li > span { color: var(--muted); font-size: .93rem; }

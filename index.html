@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Portafolio de Daniel Romero, estudiante de Economía en la UNFV. Análisis de datos para banca, finanzas y riesgo en el Perú.">
+  <meta name="description" content="Portafolio de Daniel Romero, estudiante de Economía en la UNFV. Análisis financiero y de datos con SQL, Python, R y Excel. Dashboards interactivos e IA aplicada a la automatización.">
   <meta name="theme-color" content="#000000">
-  <title>Daniel Romero · Economía y análisis de datos</title>
+  <title>Daniel Romero · Finanzas y análisis de datos</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="morosidad-data.js"></script>
   <script defer src="portfolio.js"></script>
@@ -17,7 +17,7 @@
       <a class="identity" href="#inicio"><span class="monogram" aria-hidden="true">DR</span>Daniel Romero</a>
       <nav aria-label="Principal">
         <a href="#analisis">Análisis</a>
-        <a href="#herramientas">Herramientas</a>
+        <a href="#herramientas">Competencias</a>
         <a href="#proyectos">Desarrollo</a>
       </nav>
       <a class="profile" href="https://github.com/Bot-tesla369">GitHub <span aria-hidden="true">↗</span></a>
@@ -28,14 +28,14 @@
     <section class="wrap hero" aria-labelledby="titulo">
       <div class="hero-copy">
         <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Estudiante de Economía · UNFV</p>
-        <h1 id="titulo">Datos para entender <em>la banca peruana.</em></h1>
-        <p class="intro">Analizo el riesgo crediticio, la rentabilidad bancaria y las tasas de interés con datos públicos, estadística y notebooks reproducibles.</p>
-        <a class="button" href="#analisis">Explorar los tres casos <span aria-hidden="true">↓</span></a>
+        <h1 id="titulo">Finanzas y <em>análisis de datos</em></h1>
+        <p class="intro">Estudio la banca peruana con datos públicos y notebooks reproducibles. Desarrollo dashboards interactivos en HTML e integro IA para automatizar tareas de análisis.</p>
+        <a class="button" href="#analisis">Ver proyectos de análisis <span aria-hidden="true">↓</span></a>
       </div>
-      <figure class="chart-panel">
+      <figure class="chart-panel" id="dashboard-morosidad" aria-labelledby="morosidad-titulo">
         <figcaption>
-          <p class="eyebrow">Riesgo crediticio <span aria-hidden="true">/</span> BCRPData</p>
-          <h2>Morosidad neta bancaria</h2>
+          <p class="eyebrow">Dashboard interactivo · BCRPData</p>
+          <h2 id="morosidad-titulo">Morosidad neta bancaria</h2>
           <p class="chart-description">Cartera atrasada neta sobre colocaciones netas.</p>
         </figcaption>
         <div class="chart-summary">
@@ -68,7 +68,7 @@
     <section class="wrap section" id="analisis" aria-labelledby="analisis-titulo">
       <div class="section-heading">
         <h2 id="analisis-titulo">Análisis financiero</h2>
-        <p>Tres estudios de banca peruana con series mensuales de BCRPData.</p>
+        <p>Tres estudios de banca peruana con series mensuales de BCRPData, consultas SQL y notebooks en Python.</p>
       </div>
       <div class="case-grid">
         <article class="case-card risk">
@@ -80,7 +80,7 @@
           <img src="assets/morosidad.webp" width="760" height="304" loading="lazy" alt="Serie de morosidad neta mensual entre 2018 y 2026, con máximo en mayo de 2024.">
           <div class="case-result">
             <strong>4,57 %</strong>
-            <p>Máximo de morosidad neta en mayo de 2024. Los cambios dentro de los bancos explican casi toda la variación del indicador.</p>
+            <p>Máximo de morosidad neta en mayo de 2024. La tasa bajó a 2,76 % en septiembre de 2026 y casi toda la variación se explicó por cambios dentro de los bancos.</p>
           </div>
           <div class="case-links">
             <a href="https://github.com/Bot-tesla369/morosidad-banca-peruana">Ver proyecto<span class="visually-hidden"> de morosidad</span> <span aria-hidden="true">↗</span></a>
@@ -112,7 +112,7 @@
           <img src="assets/tasas.webp" width="760" height="304" loading="lazy" alt="Tasa hipotecaria y tasa de referencia desde 2010. La tasa hipotecaria presenta menor amplitud.">
           <div class="case-result">
             <strong>0,61 pp</strong>
-            <p>Cambio hipotecario estimado a 24 meses por cada punto de la tasa de referencia, en la muestra desde 2010. Asociación estadística.</p>
+            <p>Cambio estimado en la tasa hipotecaria a 24 meses por cada punto porcentual de cambio en la tasa de referencia. La estimación usa datos desde 2010.</p>
           </div>
           <div class="case-links">
             <a href="https://github.com/Bot-tesla369/tasas-colocaciones-hipotecarias-peru">Ver proyecto<span class="visually-hidden"> de tasas hipotecarias</span> <span aria-hidden="true">↗</span></a>
@@ -124,12 +124,14 @@
     </section>
 
     <section class="wrap section" id="herramientas" aria-labelledby="herramientas-titulo">
-      <div class="section-heading"><h2 id="herramientas-titulo">Herramientas de análisis</h2></div>
+      <div class="section-heading"><h2 id="herramientas-titulo">Competencias técnicas</h2></div>
       <dl class="tool-grid">
-        <div><dt>SQL y Python</dt><dd>Consultas con SQLite, limpieza y análisis con pandas y NumPy, gráficos con Matplotlib y econometría con statsmodels.</dd></div>
-        <div><dt>R y RStudio</dt><dd>Manipulación, visualización y series temporales con dplyr, tidyr, ggplot2 y forecast.</dd></div>
-        <div><dt>Excel y Power BI</dt><dd>Tablas dinámicas para explorar indicadores y dashboards para comunicar resultados.</dd></div>
-        <div><dt>IA y automatización</dt><dd>Uso ChatGPT, Claude Code, Gemini para Workspace, Antigravity y APIs de IA como apoyo para programar y documentar.</dd></div>
+        <div><dt>Consultas SQL</dt><dd>Filtros, uniones y agregaciones en SQLite para construir indicadores y comparar bancos y períodos.</dd></div>
+        <div><dt>Python</dt><dd>Limpieza y validación con pandas y NumPy, gráficos con Matplotlib y análisis de series temporales con statsmodels en notebooks de Jupyter.</dd></div>
+        <div><dt>R</dt><dd>Transformación de datos con dplyr y tidyr, visualización con ggplot2 y análisis de series temporales en RStudio.</dd></div>
+        <div><dt>Excel y Power BI</dt><dd>Tablas dinámicas de Excel para resumir y comparar indicadores, y dashboards de Power BI para comunicar resultados.</dd></div>
+        <div><dt>Dashboards interactivos en HTML</dt><dd>Visualizaciones con HTML, CSS y JavaScript, filtros por período y tablas de datos. <a href="#dashboard-morosidad">Probar el dashboard de morosidad</a>.</dd></div>
+        <div><dt>IA y automatización</dt><dd>Asistentes, APIs y skills de IA para programar, documentar y automatizar tareas repetitivas.</dd></div>
       </dl>
     </section>
 
