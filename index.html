@@ -1,151 +1,248 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Portafolio de Daniel Venancio Romero, estudiante de Economía en la UNFV. Análisis financiero y de datos con SQL, Python, R y Excel. Dashboards interactivos e IA aplicada a la automatización.">
-  <meta name="theme-color" content="#000000">
-  <title>Daniel Venancio Romero · Finanzas y análisis de datos</title>
+  <title>Daniel Venancio Romero: web scraping, data analysis and automation</title>
+  <meta name="description" content="Portfolio of Daniel Venancio Romero, economics student in Lima. Web scraping, data analysis with SQL, Python and R, dashboards, and automation with n8n and AI agents.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Daniel Venancio Romero: web scraping, data analysis and automation">
+  <meta property="og:description" content="Three live dashboards built with public data, and the code behind them.">
+  <meta property="og:image" content="https://bot-tesla369.github.io/miami-business-map/preview-light.webp">
+  <meta property="og:url" content="https://bot-tesla369.github.io/">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
   <script defer src="morosidad-data.js"></script>
   <script defer src="portfolio.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#inicio">Saltar al contenido</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="identity" href="#inicio"><span class="monogram" aria-hidden="true">DR</span>Daniel Venancio Romero</a>
-      <nav aria-label="Principal">
-        <a href="#analisis">Análisis</a>
-        <a href="#herramientas">Competencias</a>
-        <a href="#proyectos">Desarrollo</a>
+  <a class="skip" href="#projects">Skip to projects</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="name" href="#start" aria-label="Daniel Venancio Romero, start of page">Daniel Venancio Romero</a>
+      <nav aria-label="Main">
+        <a href="#projects">Projects</a>
+        <a href="#cv">CV</a>
+        <a href="#contact">Contact</a>
       </nav>
-      <a class="profile" href="https://github.com/Bot-tesla369">GitHub <span aria-hidden="true">↗</span></a>
+      <button class="theme" type="button" aria-label="Change between light and dark mode">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+      </button>
     </div>
   </header>
 
-  <main id="inicio">
-    <section class="wrap hero" aria-labelledby="titulo">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Estudiante de Economía · UNFV</p>
-        <h1 id="titulo">Finanzas y <em>análisis de datos</em></h1>
-        <p class="intro">Estudio la banca peruana con datos públicos y notebooks reproducibles. Desarrollo dashboards interactivos en HTML e integro IA para automatizar tareas de análisis.</p>
-        <a class="button" href="#analisis">Ver proyectos de análisis <span aria-hidden="true">↓</span></a>
-      </div>
-      <figure class="chart-panel" id="dashboard-morosidad" aria-labelledby="morosidad-titulo">
-        <figcaption>
-          <p class="eyebrow">Dashboard interactivo · BCRPData</p>
-          <h2 id="morosidad-titulo">Morosidad neta bancaria</h2>
-          <p class="chart-description">Cartera atrasada neta sobre colocaciones netas.</p>
-        </figcaption>
-        <div class="chart-summary">
-          <strong>2,76<span> %</span></strong>
-          <span>Septiembre de 2026</span>
+  <main id="start">
+    <section class="wrap hero">
+      <div>
+        <h1>I turn scattered public data into clear business answers</h1>
+        <p class="lead">I am Daniel, an economics student in Lima. I collect data from the web, analyse it with SQL, Python and R, and automate the work with n8n and AI agents.</p>
+        <div class="actions">
+          <a class="button" href="#projects">See the projects</a>
+          <a class="button quiet" href="assets/Daniel-Venancio-Romero-CV.pdf">Download my CV (PDF)</a>
         </div>
-        <img id="chart-fallback" src="assets/morosidad.webp" width="760" height="304" alt="Morosidad neta entre 2018 y 2026. Alcanzó 4,57 % en mayo de 2024 y cerró en 2,76 %.">
-        <div class="chart-content" hidden>
-          <fieldset class="ranges">
-            <legend class="visually-hidden">Período del gráfico de morosidad</legend>
-            <label><input type="radio" name="periodo" value="12"><span>12 meses</span></label>
-            <label><input type="radio" name="periodo" value="36"><span>36 meses</span></label>
-            <label><input type="radio" name="periodo" value="all" checked><span>Serie completa</span></label>
-          </fieldset>
-          <canvas id="risk-chart" role="img" aria-label="Evolución mensual de la morosidad neta" aria-describedby="chart-summary"></canvas>
-          <p id="chart-summary" class="chart-note" aria-live="polite"></p>
-          <details class="chart-data">
-            <summary>Ver datos mensuales</summary>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de morosidad por mes">
-              <table>
-                <thead><tr><th scope="col">Mes</th><th scope="col">Morosidad neta</th></tr></thead>
-                <tbody id="chart-rows"></tbody>
-              </table>
+      </div>
+      <div>
+        <fieldset class="steps">
+          <legend class="sr">Choose what the dots show</legend>
+          <label><input class="sr" type="radio" name="view" value="map" checked><span>Web scraping</span></label>
+          <label><input class="sr" type="radio" name="view" value="types"><span>Data analysis</span></label>
+          <label><input class="sr" type="radio" name="view" value="weeks"><span>Automation</span></label>
+        </fieldset>
+        <canvas id="dots" role="img"></canvas>
+        <p class="dots-note" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="block" id="projects">
+      <div class="wrap">
+        <h2>Business projects</h2>
+        <p>Real public data, open code and a live dashboard for each one. Select an image to use the dashboard here.</p>
+        <div class="projects">
+          <article class="project wide">
+            <button class="shot" type="button" data-url="/miami-business-map/">
+              <img data-shot="miami" src="assets/miami-light.webp" width="1280" height="800" alt="Dashboard with a map of Miami-Dade businesses and a ranking of cities">
+              <span>Open dashboard</span>
+            </button>
+            <div class="about">
+              <h3>Miami business map</h3>
+              <p>Where each type of business is in Miami-Dade, and where the businesses with no website are.</p>
+              <p class="found">39.7% of 71,006 businesses have no website in the source data. In beauty salons and spas it is 51.7%.</p>
+              <p class="made">Web scraping, SQL, Python, HTML dashboard</p>
+              <p class="links"><a href="https://github.com/Bot-tesla369/miami-business-map">Code</a><a href="https://github.com/Bot-tesla369/miami-business-map/blob/main/notebooks/01_miami_business_map.ipynb">Notebook</a><a href="/miami-business-map/">Full page</a></p>
             </div>
-          </details>
+          </article>
+          <article class="project">
+            <button class="shot" type="button" data-url="/new-business-alert/">
+              <img data-shot="alert" src="assets/alert-light.webp" width="1280" height="800" loading="lazy" alt="Dashboard with new business licences by week, activity and city">
+              <span>Open dashboard</span>
+            </button>
+            <div class="about">
+              <h3>New business alert</h3>
+              <p>A weekly check that finds new business licences, removes duplicates and writes a short AI summary.</p>
+              <p class="found">2,234 new businesses got a licence from 6 July to 21 December 2026. A typical week has about 88.</p>
+              <p class="made">Python, SQLite, n8n, AI agent</p>
+              <p class="links"><a href="https://github.com/Bot-tesla369/new-business-alert">Code</a><a href="https://github.com/Bot-tesla369/new-business-alert/blob/main/notebooks/01_new_business_alert.ipynb">Notebook</a><a href="/new-business-alert/">Full page</a></p>
+            </div>
+          </article>
+          <article class="project">
+            <button class="shot" type="button" data-url="/store-sales-analysis/">
+              <img data-shot="sales" src="assets/sales-light.webp" width="1280" height="800" loading="lazy" alt="Dashboard with weekly store sales and a 12 week forecast">
+              <span>Open dashboard</span>
+            </button>
+            <div class="about">
+              <h3>Store sales analysis</h3>
+              <p>The best customers, the top products and a 12 week forecast for an online gift store.</p>
+              <p class="found">Among customers with an ID, the top 20% bring 76.7% of sales. The forecast missed by 12.3% on average in the test, and the simple seasonal rule by 16.8%.</p>
+              <p class="made">R, k-means, ARIMA, HTML dashboard</p>
+              <p class="links"><a href="https://github.com/Bot-tesla369/store-sales-analysis">Code</a><a href="https://github.com/Bot-tesla369/store-sales-analysis/blob/main/notebooks/01_store_sales.ipynb">Notebook</a><a href="/store-sales-analysis/">Full page</a></p>
+            </div>
+          </article>
         </div>
-      </figure>
-    </section>
-
-    <section class="wrap section" id="analisis" aria-labelledby="analisis-titulo">
-      <div class="section-heading">
-        <h2 id="analisis-titulo">Análisis financiero</h2>
-        <p>Tres estudios de banca peruana con series mensuales de BCRPData, consultas SQL y notebooks en Python.</p>
       </div>
-      <div class="case-grid">
-        <article class="case-card risk">
-          <div class="case-intro">
-            <p class="eyebrow">Riesgo crediticio · 2018–2026</p>
-            <h3>Morosidad de la banca peruana</h3>
-            <p>Separo los cambios dentro de cada banco de los cambios en su participación en el crédito.</p>
+    </section>
+
+    <section class="block" id="banking">
+      <div class="wrap">
+        <h2>Peruvian banking studies</h2>
+        <p>Three studies with monthly data from the Central Reserve Bank of Peru, SQL queries and Python notebooks. The repositories are in Spanish.</p>
+        <div class="bank">
+          <figure id="dashboard-morosidad">
+            <figcaption>Net loan delinquency of Peruvian banks <span>Net overdue loans as a share of net loans</span></figcaption>
+            <fieldset class="range">
+              <legend class="sr">Period</legend>
+              <label><input class="sr" type="radio" name="range" value="12"><span>12 months</span></label>
+              <label><input class="sr" type="radio" name="range" value="36"><span>36 months</span></label>
+              <label><input class="sr" type="radio" name="range" value="all" checked><span>Since 2018</span></label>
+            </fieldset>
+            <div class="plot">
+              <canvas id="rate" role="img" aria-label="Line chart of monthly net delinquency" aria-describedby="rate-note"></canvas>
+              <div class="tip" hidden></div>
+            </div>
+            <p id="rate-note" aria-live="polite"></p>
+            <details>
+              <summary>Show the monthly data</summary>
+              <div class="scroll" tabindex="0" role="region" aria-label="Monthly data">
+                <table><thead><tr><th scope="col">Month</th><th scope="col">Net delinquency</th></tr></thead><tbody id="rate-rows"></tbody></table>
+              </div>
+            </details>
+          </figure>
+          <ul class="studies">
+            <li>
+              <h3><a href="https://github.com/Bot-tesla369/morosidad-banca-peruana">Loan delinquency</a></h3>
+              <p>It reached 4.57% in May 2024 and fell to 2.76% in September 2026. Almost all of the change happened inside the banks.</p>
+            </li>
+            <li>
+              <h3><a href="https://github.com/Bot-tesla369/rentabilidad-bancos-peruanos">Bank profits</a></h3>
+              <p>Banks earned S/ 12,376 million from January to September 2026, 77% more than in the same months of 2019, without adjusting for inflation.</p>
+            </li>
+            <li>
+              <h3><a href="https://github.com/Bot-tesla369/tasas-colocaciones-hipotecarias-peru">Mortgage rates</a></h3>
+              <p>A change of one point in the central bank rate was linked to an estimated change of 0.61 points in mortgage rates after 24 months.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="cv">
+      <div class="wrap">
+        <div class="cv-head">
+          <h2>Curriculum vitae</h2>
+          <a class="button quiet" href="assets/Daniel-Venancio-Romero-CV.pdf">Download as PDF</a>
+        </div>
+        <article class="sheet">
+          <header>
+            <p>Daniel Venancio Romero</p>
+            <p>Lima, Peru | <a href="mailto:nikola396@proton.me">nikola396@proton.me</a> | <a href="https://www.linkedin.com/in/daniel-venancio-romero-95b366378/">LinkedIn</a> | <a href="https://github.com/Bot-tesla369">github.com/Bot-tesla369</a></p>
+          </header>
+
+          <h3>Education</h3>
+          <div class="entry">
+            <div><strong>Universidad Nacional Federico Villarreal (UNFV)</strong><span>Lima, Peru</span></div>
+            <div><span>Economics, undergraduate student</span><span>Expected December 2027</span></div>
           </div>
-          <img src="assets/morosidad.webp" width="760" height="304" loading="lazy" alt="Serie de morosidad neta mensual entre 2018 y 2026, con máximo en mayo de 2024.">
-          <div class="case-result">
-            <strong>4,57 %</strong>
-            <p>Máximo de morosidad neta en mayo de 2024. La tasa bajó a 2,76 % en septiembre de 2026 y casi toda la variación se explicó por cambios dentro de los bancos.</p>
+
+          <h3>Data projects</h3>
+          <div class="entry">
+            <div><strong><a href="https://github.com/Bot-tesla369/miami-business-map">Miami business map</a></strong><span>December 2026</span></div>
+            <ul>
+              <li>Built a database of 71,006 businesses in Miami-Dade from 241,257 public records.</li>
+              <li>Measured the share with no website by business type and city, and published a map dashboard.</li>
+            </ul>
           </div>
-          <div class="case-links">
-            <a href="https://github.com/Bot-tesla369/morosidad-banca-peruana">Ver proyecto<span class="visually-hidden"> de morosidad</span> <span aria-hidden="true">↗</span></a>
-            <a href="https://github.com/Bot-tesla369/morosidad-banca-peruana/blob/main/notebooks/01_morosidad_bancaria.ipynb">Notebook<span class="visually-hidden"> de morosidad</span></a>
+          <div class="entry">
+            <div><strong><a href="https://github.com/Bot-tesla369/new-business-alert">New business alert</a></strong><span>December 2026</span></div>
+            <ul>
+              <li>Automated a weekly check of the county licence registry with Python and n8n.</li>
+              <li>Added an AI summary and a check that compares its numbers with the data.</li>
+            </ul>
           </div>
-        </article>
-        <article class="case-card profits">
-          <div class="case-intro">
-            <p class="eyebrow">Rentabilidad · 2010–2026</p>
-            <h3>Rentabilidad de los bancos peruanos</h3>
-            <p>Comparo la utilidad acumulada en períodos equivalentes, el aporte por banco y su asociación con la eficiencia.</p>
+          <div class="entry">
+            <div><strong><a href="https://github.com/Bot-tesla369/store-sales-analysis">Store sales analysis</a></strong><span>December 2026</span></div>
+            <ul>
+              <li>Cleaned about 1 million sales rows in R and grouped 5,832 customers with k-means.</li>
+              <li>Built a weekly forecast with a 12.3% average error in the test, against 16.8% for a simple seasonal rule.</li>
+            </ul>
           </div>
-          <img src="assets/rentabilidad.webp" width="760" height="304" loading="lazy" alt="Utilidad del sistema de enero a septiembre de cada año, con una caída en 2020 y una recuperación posterior.">
-          <div class="case-result">
-            <strong>S/ 12 376 millones</strong>
-            <p>Utilidad acumulada entre enero y septiembre de 2026, 77 % superior al mismo tramo de 2019, en soles corrientes.</p>
+          <div class="entry">
+            <div><strong>Peruvian banking studies</strong><span>December 2026</span></div>
+            <ul>
+              <li>Studied <a href="https://github.com/Bot-tesla369/morosidad-banca-peruana">loan delinquency</a>, <a href="https://github.com/Bot-tesla369/rentabilidad-bancos-peruanos">bank profits</a> and <a href="https://github.com/Bot-tesla369/tasas-colocaciones-hipotecarias-peru">mortgage rates</a> with central bank data, SQL and Python.</li>
+            </ul>
           </div>
-          <div class="case-links">
-            <a href="https://github.com/Bot-tesla369/rentabilidad-bancos-peruanos">Ver proyecto<span class="visually-hidden"> de rentabilidad</span> <span aria-hidden="true">↗</span></a>
-            <a href="https://github.com/Bot-tesla369/rentabilidad-bancos-peruanos/blob/main/notebooks/01_rentabilidad_bancaria.ipynb">Notebook<span class="visually-hidden"> de rentabilidad</span></a>
+
+          <h3>Software projects (private code)</h3>
+          <div class="entry">
+            <ul>
+              <li><strong>VectorIA:</strong> Linux desktop app that coordinates AI agents from different providers.</li>
+              <li><strong>State View:</strong> desktop dashboard for CSV files that exports offline HTML reports.</li>
+              <li><strong>Plugins for IA:</strong> skills that turn repeated tasks into reusable agent workflows.</li>
+            </ul>
           </div>
-        </article>
-        <article class="case-card rates">
-          <div class="case-intro">
-            <p class="eyebrow">Política monetaria · 2003–2026</p>
-            <h3>Tasas hipotecarias en soles</h3>
-            <p>Estimo con qué rezago se mueve la tasa hipotecaria cuando cambia la tasa de referencia del BCRP.</p>
-          </div>
-          <img src="assets/tasas.webp" width="760" height="304" loading="lazy" alt="Tasa hipotecaria y tasa de referencia desde 2010. La tasa hipotecaria presenta menor amplitud.">
-          <div class="case-result">
-            <strong>0,61 pp</strong>
-            <p>Cambio estimado en la tasa hipotecaria a 24 meses por cada punto porcentual de cambio en la tasa de referencia. La estimación usa datos desde 2010.</p>
-          </div>
-          <div class="case-links">
-            <a href="https://github.com/Bot-tesla369/tasas-colocaciones-hipotecarias-peru">Ver proyecto<span class="visually-hidden"> de tasas hipotecarias</span> <span aria-hidden="true">↗</span></a>
-            <a href="https://github.com/Bot-tesla369/tasas-colocaciones-hipotecarias-peru/blob/main/notebooks/01_tasas_hipotecarias.ipynb">Notebook<span class="visually-hidden"> de tasas hipotecarias</span></a>
-          </div>
+
+          <h3>Skills</h3>
+          <dl class="skills">
+            <div><dt>Languages for data</dt><dd>SQL, Python, R</dd></div>
+            <div><dt>Web scraping</dt><dd>requests, Beautiful Soup, lxml, Playwright, public APIs</dd></div>
+            <div><dt>Data analysis</dt><dd>pandas, NumPy, Matplotlib, statsmodels, DuckDB, SQLite, dplyr, tidyr, ggplot2, Jupyter</dd></div>
+            <div><dt>Machine learning</dt><dd>Basic: k-means groups, regression, time series forecasts</dd></div>
+            <div><dt>Automation</dt><dd>n8n workflows, AI agents, Linux, Bash, Git</dd></div>
+            <div><dt>Reports</dt><dd>HTML, CSS and JavaScript dashboards, Excel, Power BI</dd></div>
+          </dl>
+
+          <h3>Languages</h3>
+          <p>Spanish (main language), English (basic)</p>
         </article>
       </div>
-      <p class="source">Datos originales en <a href="https://estadisticas.bcrp.gob.pe/estadisticas/series/">BCRPData</a>. Cada repositorio incluye su método, datos y limitaciones.</p>
     </section>
 
-    <section class="wrap section" id="herramientas" aria-labelledby="herramientas-titulo">
-      <div class="section-heading"><h2 id="herramientas-titulo">Competencias técnicas</h2></div>
-      <dl class="tool-grid">
-        <div><dt>Consultas SQL</dt><dd>Filtros, uniones y agregaciones en SQLite para construir indicadores y comparar bancos y períodos.</dd></div>
-        <div><dt>Python</dt><dd>Limpieza y validación con pandas y NumPy, gráficos con Matplotlib y análisis de series temporales con statsmodels en notebooks de Jupyter.</dd></div>
-        <div><dt>R</dt><dd>Transformación de datos con dplyr y tidyr, visualización con ggplot2 y análisis de series temporales en RStudio.</dd></div>
-        <div><dt>Excel y Power BI</dt><dd>Tablas dinámicas de Excel para resumir y comparar indicadores, y dashboards de Power BI para comunicar resultados.</dd></div>
-        <div><dt>Dashboards interactivos en HTML</dt><dd>Visualizaciones con HTML, CSS y JavaScript, filtros por período y tablas de datos. <a href="#dashboard-morosidad">Probar el dashboard de morosidad</a>.</dd></div>
-        <div><dt>IA y automatización</dt><dd>Asistentes, APIs y skills de IA para programar, documentar y automatizar tareas repetitivas.</dd></div>
-      </dl>
-    </section>
-
-    <section class="wrap section" id="proyectos" aria-labelledby="proyectos-titulo">
-      <div class="section-heading"><h2 id="proyectos-titulo">Proyectos de desarrollo</h2></div>
-      <ul class="project-list">
-        <li><a href="https://github.com/Bot-tesla369/VectorIA">VectorIA <span aria-hidden="true">↗</span></a><span>Aplicación de escritorio para coordinar agentes de IA.</span></li>
-        <li><a href="https://github.com/Bot-tesla369/Plugins-for-IA">Plugins for IA <span aria-hidden="true">↗</span></a><span>Skills para documentar y automatizar flujos de trabajo.</span></li>
-        <li><a href="https://github.com/Bot-tesla369/Mosaic-Backend">Mosaic <span aria-hidden="true">↗</span></a><span>Selector visual de bóvedas de Obsidian.</span></li>
-        <li><a href="https://github.com/Bot-tesla369/BentoVault">BentoVault <span aria-hidden="true">↗</span></a><span>Plugin para personalizar la interfaz de Obsidian.</span></li>
-      </ul>
+    <section class="block" id="contact">
+      <div class="wrap contact">
+        <div>
+          <h2>Tell me what data you need</h2>
+          <p>Write in Spanish or English. Say what you want to know and which sources you use today. I am open to freelance projects and internships.</p>
+        </div>
+        <ul>
+          <li><span>Email</span><a href="mailto:nikola396@proton.me">nikola396@proton.me</a></li>
+          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/daniel-venancio-romero-95b366378/">Daniel Venancio Romero</a></li>
+          <li><span>GitHub</span><a href="https://github.com/Bot-tesla369">Bot-tesla369</a></li>
+        </ul>
+      </div>
     </section>
   </main>
 
-  <footer><div class="wrap footer-inner"><span>Daniel Venancio Romero · Economía, UNFV · Busco prácticas en finanzas y datos</span><span><a href="https://www.linkedin.com/in/daniel-venancio-romero-95b366378/">LinkedIn ↗</a> · <a href="https://github.com/Bot-tesla369">GitHub ↗</a></span></div></footer>
+  <footer><div class="wrap">Built with public data. The sources are in each project.</div></footer>
+
+  <dialog aria-labelledby="window-title">
+    <div class="bar"><p id="window-title"></p><a id="window-link" href="/">Full page</a><button id="window-close" type="button">Close</button></div>
+    <iframe title="Dashboard"></iframe>
+  </dialog>
 </body>
 </html>
