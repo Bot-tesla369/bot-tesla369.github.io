@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top nav { display: flex; gap: 1.75rem; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--ink); }
-.theme { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
+.theme { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
 .theme svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 :root[data-theme="dark"] .moon, :root:not([data-theme="dark"]) .sun { display: none; }
 
@@ -137,6 +137,23 @@ thead th { position: sticky; top: 0; background: var(--surface); }
 .contact li a { font-weight: 600; overflow-wrap: anywhere; }
 footer { padding-block: 1.75rem; border-top: 1px solid var(--line); color: var(--muted); }
 
+/* Services pages */
+.button.small { padding: .45rem .9rem; white-space: nowrap; }
+.pitch { padding-block: clamp(3rem, 7vw, 6rem); }
+.pitch h1 { max-width: 14ch; }
+.pitch .lead { max-width: 40rem; }
+.pitch .lead + .lead { margin-top: .75rem; font-size: 1rem; }
+.offers { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.5rem; }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
+.price strong { font-size: 2rem; font-weight: 600; font-stretch: 88%; line-height: 1; }
+.price span { margin-left: auto; color: var(--muted); }
+.gets { display: grid; gap: .5rem; padding-left: 1.1rem; list-style: disc; }
+.gets li::marker { color: var(--accent); }
+.way { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2.25rem 0 1.5rem; padding: 0; list-style: none; counter-reset: way; }
+.way li { padding-top: 1rem; border-top: 3px solid var(--accent); counter-increment: way; }
+.way h3::before { content: counter(way) ". "; }
+.way p { margin-top: .5rem; color: var(--muted); }
+
 /* Dashboard window */
 dialog { width: min(80rem, 100vw - 2rem); max-width: none; height: min(56rem, 100dvh - 2rem); max-height: none; padding: 0; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); color: var(--ink); overflow: hidden; }
 dialog[open] { display: flex; flex-direction: column; }
@@ -147,18 +164,25 @@ dialog::backdrop { background: rgb(5 12 25 / .7); }
 iframe { flex: 1; width: 100%; border: 0; background: var(--page); }
 
 @media (max-width: 56rem) {
-  .hero, .bank, .contact, .projects, .project.wide { grid-template-columns: minmax(0, 1fr); }
+  .hero, .bank, .contact, .projects, .project.wide, .way { grid-template-columns: minmax(0, 1fr); }
   .wide .shot { border-right: 0; border-bottom: 1px solid var(--line); }
 }
 @media (max-width: 40rem) {
   .wrap { width: calc(100% - 2rem); }
   .top .wrap { gap: 1rem; }
-  .top nav { gap: 1rem; }
+  .top nav { gap: .75rem; }
   .name { font-size: 0; }
   .name::after { content: "Daniel"; font-size: .95rem; }
   .top nav a { font-size: .95rem; }
+  .top nav a[href="/"] { display: none; }
   .skills div { grid-template-columns: 1fr; padding-block: .4rem; }
   .bar a { display: none; }
+}
+@media (max-width: 23rem) {
+  .top .wrap { gap: .6rem; }
+  .top nav { gap: .7rem; }
+  .top nav a { font-size: .875rem; }
+  .name::after { content: "DV"; }
 }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
 

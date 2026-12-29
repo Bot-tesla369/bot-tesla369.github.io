@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejemplo de tablero de ventas</title>
+<meta name="description" content="Ejemplo de tablero de ventas con datos públicos de una tienda en línea.">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+@font-face{font-family:"Instrument Sans";src:url("/assets/instrument-sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--page:#f4f6fa;--surface:#ffffff;--ink:#0f2140;--muted:#55637a;--line:#d8dfe9;--accent:#1b64be;--series-1:#257de0;--series-2:#f47230;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0b1424;--surface:#121e33;--ink:#e9eff8;--muted:#9fadc3;--line:#26344d;--accent:#6aabf1;--series-1:#338ced;--series-2:#e76624;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0b1424;--surface:#121e33;--ink:#e9eff8;--muted:#9fadc3;--line:#26344d;--accent:#6aabf1;--series-1:#338ced;--series-2:#e76624;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+h1{font-size:22px;margin:0;font-weight:700}
+header p{margin:0;color:var(--muted)}
+nav{display:flex;gap:18px;align-items:center}
+a{color:var(--accent)}
+button,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.figures{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:16px 0 12px}
+.figures div{border-left:2px solid var(--line);padding-left:12px}
+.figures b{display:block;font-size:26px;font-weight:600;line-height:1.2}
+.figures span{color:var(--muted);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 20px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+label{color:var(--muted)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0;min-width:0}
+h2{font-size:16px;margin:0 0 2px;font-weight:600}
+.note{color:var(--muted);font-size:13px;margin:0 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two section{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--muted);font:12px "Instrument Sans",system-ui,sans-serif}
+svg text.v{fill:var(--ink)}
+.grid{stroke:var(--line);stroke-width:1}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--accent);font-size:13px}
+.scroll{overflow:auto;max-height:320px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;position:sticky;top:0;background:var(--surface)}
+#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;white-space:pre-line;max-width:260px;z-index:9}
+footer{color:var(--muted);font-size:13px;padding:8px 0 24px}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.figures{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Ejemplo de tablero de ventas</h1><p>Datos públicos de una tienda en línea. No es el trabajo de un cliente.</p></div>
+  <nav><a href="/servicios/">Servicios y precios</a><button id="theme" type="button"></button></nav>
+</div></header>
+<main class="wrap">
+  <div class="figures" id="figures"></div>
+  <div class="filters">
+    <label>País <select id="group"><option value="all">Todos los países</option><option value="UK">Reino Unido</option><option value="Other">Otros países</option></select></label>
+    <label>Periodo <select id="period"><option value="all">Todo (dic 2009 al 9 dic 2011)</option><option value="y2010">2010</option><option value="y2011">2011 (al 9 dic)</option><option value="last12">Dic 2010 a nov 2011</option></select></label>
+  </div>
+  <section>
+    <h2>Ventas netas por semana</h2>
+    <p class="note" id="salesNote"></p>
+    <div class="legend" id="salesLegend"></div>
+    <div id="sales"></div>
+    <details><summary>Ver tabla por mes</summary><div class="scroll" id="salesTable"></div></details>
+    <details id="fcDetails"><summary>Ver tabla del pronóstico</summary><div class="scroll" id="fcTable"></div></details>
+  </section>
+  <div class="two">
+    <section>
+      <h2>Grupos de clientes</h2>
+      <p class="note">Los 24 meses. El filtro de periodo no cambia este gráfico.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Parte de los clientes</span><span><i style="background:var(--series-2)"></i>Parte de sus ventas</span></div>
+      <div id="segments"></div>
+      <details><summary>Ver tabla</summary><div class="scroll" id="segTable"></div></details>
+    </section>
+    <section>
+      <h2>Los 10 productos con más ventas</h2>
+      <p class="note">Sigue los dos filtros. Los nombres vienen en inglés en los datos.</p>
+      <div id="products"></div>
+      <details><summary>Ver tabla</summary><div class="scroll" id="prodTable"></div></details>
+    </section>
+  </div>
+  <footer>Datos: Chen, D. (2012), Online Retail II, UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5CG6D">doi.org/10.24432/C5CG6D</a>, CC BY 4.0. Ventas netas: ventas menos devoluciones, en libras (£). Solo se muestran totales. El pronóstico y los grupos de clientes se cotizan aparte del precio de entrada.</footer>
+</main>
+<div id="tip" role="status" hidden></div>
+<script id="data" type="application/json">{"monthly":[{"month":"2009-12","uk":704927.96,"other":67948.19,"uk_orders":1577,"other_orders":83,"total":772876.15,"complete":true},{"month":"2010-01","uk":473905.78,"other":127762.59,"uk_orders":973,"other_orders":68,"total":601668.37,"complete":true},{"month":"2010-02","uk":437593.41,"other":86272.77,"uk_orders":1082,"other_orders":97,"total":523866.18,"complete":true},{"month":"2010-03","uk":656675.98,"other":92064.66,"uk_orders":1518,"other_orders":122,"total":748740.64,"complete":true},{"month":"2010-04","uk":536154.61,"other":89561.69,"uk_orders":1322,"other_orders":107,"total":625716.3,"complete":true},{"month":"2010-05","uk":516844.48,"other":91232.56,"uk_orders":1374,"other_orders":102,"total":608077.04,"complete":true},{"month":"2010-06","uk":582636.85,"other":94587.33,"uk_orders":1493,"other_orders":115,"total":677224.18,"complete":true},{"month":"2010-07","uk":533949.43,"other":79946.61,"uk_orders":1391,"other_orders":103,"total":613896.04,"complete":true},{"month":"2010-08","uk":571614.38,"other":80842.86,"uk_orders":1298,"other_orders":98,"total":652457.24,"complete":true},{"month":"2010-09","uk":713083.72,"other":135297.47,"uk_orders":1618,"other_orders":156,"total":848381.19,"complete":true},{"month":"2010-10","uk":922344.24,"other":138191.65,"uk_orders":2051,"other_orders":179,"total":1060535.89,"complete":true},{"month":"2010-11","uk":1221149.35,"other":181353.32,"uk_orders":2495,"other_orders":211,"total":1402502.67,"complete":true},{"month":"2010-12","uk":694248.66,"other":68697.55,"uk_orders":1436,"other_orders":110,"total":762946.21,"complete":true},{"month":"2011-01","uk":439390.03,"other":120413.33,"uk_orders":963,"other_orders":114,"total":559803.36,"complete":true},{"month":"2011-02","uk":412502.34,"other":88731.73,"uk_orders":988,"other_orders":102,"total":501234.07,"complete":true},{"month":"2011-03","uk":558986.28,"other":117612.76,"uk_orders":1297,"other_orders":138,"total":676599.04,"complete":true},{"month":"2011-04","uk":455514.64,"other":47755.39,"uk_orders":1143,"other_orders":86,"total":503270.03,"complete":true},{"month":"2011-05","uk":608411.58,"other":120999.21,"uk_orders":1513,"other_orders":149,"total":729410.79,"complete":true},{"month":"2011-06","uk":591085.68,"other":130660.85,"uk_orders":1372,"other_orders":146,"total":721746.53,"complete":true},{"month":"2011-07","uk":567605.03,"other":106439.58,"uk_orders":1313,"other_orders":134,"total":674044.61,"complete":true},{"month":"2011-08","uk":564335.95,"other":144567.42,"uk_orders":1192,"other_orders":144,"total":708903.37,"complete":true},{"month":"2011-09","uk":860282.48,"other":150611.9,"uk_orders":1626,"other_orders":185,"total":1010894.38,"complete":true},{"month":"2011-10","uk":880392.9,"other":185564.19,"uk_orders":1779,"other_orders":214,"total":1065957.09,"complete":true},{"month":"2011-11","uk":1264176.49,"other":168873.66,"uk_orders":2476,"other_orders":270,"total":1433050.15,"complete":true},{"month":"2011-12","uk":399960.81,"other":42503.85,"uk_orders":742,"other_orders":71,"total":442464.66,"complete":false}],"weekly":[{"week":"2009-12-07","uk":211576.38,"other":11498.62,"total":223075},{"week":"2009-12-14","uk":221497.88,"other":25699.38,"total":247197.26},{"week":"2009-12-21","uk":37282.97,"other":13240.1,"total":50523.07},{"week":"2009-12-28","uk":0,"other":0,"total":0},{"week":"2010-01-04","uk":110150.66,"other":52804.35,"total":162955.01},{"week":"2010-01-11","uk":141661.47,"other":10893.49,"total":152554.96},{"week":"2010-01-18","uk":109026.52,"other":34183.02,"total":143209.54},{"week":"2010-01-25","uk":113067.13,"other":29881.73,"total":142948.86},{"week":"2010-02-01","uk":100963.47,"other":16975.12,"total":117938.59},{"week":"2010-02-08","uk":73094.26,"other":12031.85,"total":85126.11},{"week":"2010-02-15","uk":123500.23,"other":40159.95,"total":163660.18},{"week":"2010-02-22","uk":140035.45,"other":17105.85,"total":157141.3},{"week":"2010-03-01","uk":135239.64,"other":23930.93,"total":159170.57},{"week":"2010-03-08","uk":116427.88,"other":19976.4,"total":136404.28},{"week":"2010-03-15","uk":139074.08,"other":21990.85,"total":161064.93},{"week":"2010-03-22","uk":144713.88,"other":23829.9,"total":168543.78},{"week":"2010-03-29","uk":145150.95,"other":7957.88,"total":153108.83},{"week":"2010-04-05","uk":115994.88,"other":17199.5,"total":133194.38},{"week":"2010-04-12","uk":107299.28,"other":29993.1,"total":137292.38},{"week":"2010-04-19","uk":141554.75,"other":20957.76,"total":162512.51},{"week":"2010-04-26","uk":158098.46,"other":17202.95,"total":175301.41},{"week":"2010-05-03","uk":113443.13,"other":42830.36,"total":156273.49},{"week":"2010-05-10","uk":128929.48,"other":17909,"total":146838.48},{"week":"2010-05-17","uk":126033.36,"other":17722.39,"total":143755.75},{"week":"2010-05-24","uk":137715.3,"other":11357.89,"total":149073.19},{"week":"2010-05-31","uk":94587.77,"other":10576.79,"total":105164.56},{"week":"2010-06-07","uk":187680.67,"other":14110.31,"total":201790.98},{"week":"2010-06-14","uk":106552.33,"other":26527.6,"total":133079.93},{"week":"2010-06-21","uk":105358.35,"other":14258.77,"total":119617.12},{"week":"2010-06-28","uk":135084.65,"other":38419.01,"total":173503.66},{"week":"2010-07-05","uk":112791.22,"other":31554.95,"total":144346.17},{"week":"2010-07-12","uk":134662.4,"other":18266.65,"total":152929.05},{"week":"2010-07-19","uk":128467.79,"other":12033.56,"total":140501.35},{"week":"2010-07-26","uk":141692.4,"other":8786.3,"total":150478.7},{"week":"2010-08-02","uk":115683.78,"other":6999.73,"total":122683.51},{"week":"2010-08-09","uk":134673.89,"other":24943.94,"total":159617.83},{"week":"2010-08-16","uk":130847.54,"other":33700.67,"total":164548.21},{"week":"2010-08-23","uk":130928.58,"other":11443.97,"total":142372.55},{"week":"2010-08-30","uk":112537.78,"other":25321.79,"total":137859.57},{"week":"2010-09-06","uk":102910.63,"other":24398.48,"total":127309.11},{"week":"2010-09-13","uk":130754.63,"other":28805.29,"total":159559.92},{"week":"2010-09-20","uk":191693.14,"other":39964.74,"total":231657.88},{"week":"2010-09-27","uk":259737.92,"other":39751.79,"total":299489.71},{"week":"2010-10-04","uk":232976.95,"other":20205.34,"total":253182.29},{"week":"2010-10-11","uk":254660.03,"other":44951.77,"total":299611.8},{"week":"2010-10-18","uk":207584.87,"other":23658.12,"total":231242.99},{"week":"2010-10-25","uk":171761.3,"other":30186.35,"total":201947.65},{"week":"2010-11-01","uk":231382.18,"other":44130.12,"total":275512.3},{"week":"2010-11-08","uk":334568.03,"other":29953.42,"total":364521.45},{"week":"2010-11-15","uk":289103.15,"other":52448.96,"total":341552.11},{"week":"2010-11-22","uk":268773.1,"other":19871.73,"total":288644.83},{"week":"2010-11-29","uk":261183.5,"other":49562.62,"total":310746.12},{"week":"2010-12-06","uk":272544.76,"other":24358.78,"total":296903.54},{"week":"2010-12-13","uk":188942.37,"other":15121.07,"total":204063.44},{"week":"2010-12-20","uk":68900.92,"other":14604.17,"total":83505.09},{"week":"2010-12-27","uk":0,"other":0,"total":0},{"week":"2011-01-03","uk":110449.22,"other":15947.41,"total":126396.63},{"week":"2011-01-10","uk":121049.1,"other":41365.31,"total":162414.41},{"week":"2011-01-17","uk":98663.67,"other":32095.2,"total":130758.87},{"week":"2011-01-24","uk":93009.98,"other":25407,"total":118416.98},{"week":"2011-01-31","uk":104781.68,"other":14478.09,"total":119259.77},{"week":"2011-02-07","uk":87501.31,"other":13553.53,"total":101054.84},{"week":"2011-02-14","uk":106970.52,"other":32232.76,"total":139203.28},{"week":"2011-02-21","uk":112271.84,"other":31589.03,"total":143860.87},{"week":"2011-02-28","uk":90588.47,"other":33367.73,"total":123956.2},{"week":"2011-03-07","uk":110844.24,"other":15765.22,"total":126609.46},{"week":"2011-03-14","uk":127673.99,"other":23391.23,"total":151065.22},{"week":"2011-03-21","uk":127450.17,"other":15444.2,"total":142894.37},{"week":"2011-03-28","uk":148610.5,"other":34127.13,"total":182737.63},{"week":"2011-04-04","uk":101272.4,"other":17862.06,"total":119134.46},{"week":"2011-04-11","uk":131546.74,"other":12758.65,"total":144305.39},{"week":"2011-04-18","uk":122237.49,"other":10818.28,"total":133055.77},{"week":"2011-04-25","uk":77328.7,"other":5260.71,"total":82589.41},{"week":"2011-05-02","uk":118292.93,"other":15532.97,"total":133825.9},{"week":"2011-05-09","uk":155717.92,"other":47063.37,"total":202781.29},{"week":"2011-05-16","uk":174728.69,"other":32632.09,"total":207360.78},{"week":"2011-05-23","uk":135823.32,"other":21465.79,"total":157289.11},{"week":"2011-05-30","uk":94712.45,"other":18741.17,"total":113453.62},{"week":"2011-06-06","uk":187612.38,"other":22870.88,"total":210483.26},{"week":"2011-06-13","uk":133729.31,"other":49887.86,"total":183617.17},{"week":"2011-06-20","uk":103890.01,"other":19909.96,"total":123799.97},{"week":"2011-06-27","uk":105202.38,"other":25077.85,"total":130280.23},{"week":"2011-07-04","uk":150147.37,"other":17506.11,"total":167653.48},{"week":"2011-07-11","uk":111609.94,"other":19200.74,"total":130810.68},{"week":"2011-07-18","uk":151227.94,"other":32256.09,"total":183484.03},{"week":"2011-07-25","uk":138550.92,"other":35004.43,"total":173555.35},{"week":"2011-08-01","uk":144136.03,"other":21766.32,"total":165902.35},{"week":"2011-08-08","uk":123467.62,"other":44806.03,"total":168273.65},{"week":"2011-08-15","uk":129068.3,"other":41772.12,"total":170840.42},{"week":"2011-08-22","uk":130139.35,"other":28395.37,"total":158534.72},{"week":"2011-08-29","uk":114753.58,"other":23374.26,"total":138127.84},{"week":"2011-09-05","uk":148762.8,"other":36312.86,"total":185075.66},{"week":"2011-09-12","uk":200938.86,"other":20467.1,"total":221405.96},{"week":"2011-09-19","uk":262920.18,"other":56762.86,"total":319683.04},{"week":"2011-09-26","uk":181814.87,"other":21522.4,"total":203337.27},{"week":"2011-10-03","uk":250504.31,"other":41362.12,"total":291866.43},{"week":"2011-10-10","uk":178983.1,"other":34753.69,"total":213736.79},{"week":"2011-10-17","uk":194513.83,"other":68413.89,"total":262927.72},{"week":"2011-10-24","uk":196509.44,"other":37121.79,"total":233631.23},{"week":"2011-10-31","uk":257228.82,"other":31790.93,"total":289019.75},{"week":"2011-11-07","uk":319286.81,"other":33262.86,"total":352549.67},{"week":"2011-11-14","uk":317525.56,"other":51810.69,"total":369336.25},{"week":"2011-11-21","uk":260751.53,"other":36508.53,"total":297260.06},{"week":"2011-11-28","uk":278453.66,"other":28479.89,"total":306933.55}],"forecast":[{"week":"2011-12-05","mean":240546.18,"lo80":195592.6811,"hi80":285499.6788,"lo95":171795.7363,"hi95":309296.6237},{"week":"2011-12-12","mean":173101.5954,"lo80":128008.7228,"hi80":218194.4681,"lo95":104137.9979,"hi95":242065.1929},{"week":"2011-12-19","mean":121142.2249,"lo80":72500.3565,"hi80":169784.0933,"lo95":46750.9067,"hi95":195533.543},{"week":"2011-12-26","mean":99977.8613,"lo80":50268.8792,"hi80":149686.8433,"lo95":23954.5337,"hi95":176001.1888},{"week":"2012-01-02","mean":87492.6917,"lo80":37701.5377,"hi80":137283.8456,"lo95":11343.693,"hi95":163641.6904},{"week":"2012-01-09","mean":99303.9497,"lo80":49480.7897,"hi80":149127.1096,"lo95":23106.0019,"hi95":175501.8974},{"week":"2012-01-16","mean":120966.7123,"lo80":70898.5705,"hi80":171034.8542,"lo95":44394.0972,"hi95":197539.3275},{"week":"2012-01-23","mean":139163.5726,"lo80":89017.9365,"hi80":189309.2087,"lo95":62472.4402,"hi95":215854.7049},{"week":"2012-01-30","mean":145098.3162,"lo80":94934.3108,"hi80":195262.3215,"lo95":68379.0905,"hi95":221817.5419},{"week":"2012-02-06","mean":141939.8216,"lo80":91670.1655,"hi80":192209.4778,"lo95":65059.017,"hi95":218820.6262},{"week":"2012-02-13","mean":133087.9726,"lo80":82807.6917,"hi80":183368.2535,"lo95":56190.9188,"hi95":209985.0265},{"week":"2012-02-20","mean":126506.1386,"lo80":76223.0519,"hi80":176789.2254,"lo95":49604.7937,"hi95":203407.4836}],"segments":[{"group":"all","segment":"Mejores clientes","customers":1217,"median_days_since":17,"median_orders":13,"median_gbp":4686,"sales":12129500.53,"customer_share":0.2087,"sales_share":0.7413},{"group":"all","segment":"Se están yendo","customers":1514,"median_days_since":188,"median_orders":4,"median_gbp":1348,"sales":2684829.07,"customer_share":0.2596,"sales_share":0.1641},{"group":"all","segment":"Recientes, compran poco","customers":1160,"median_days_since":24,"median_orders":3,"median_gbp":723,"sales":954491.33,"customer_share":0.1989,"sales_share":0.0583},{"group":"all","segment":"Ya no compran, compraban poco","customers":1941,"median_days_since":398,"median_orders":1,"median_gbp":256,"sales":592749.2,"customer_share":0.3328,"sales_share":0.0362},{"group":"UK","segment":"Mejores clientes","customers":1100,"median_days_since":17,"median_orders":13,"median_gbp":4565,"sales":9938558.19,"customer_share":0.2068,"sales_share":0.7274},{"group":"UK","segment":"Se están yendo","customers":1370,"median_days_since":190,"median_orders":4,"median_gbp":1314,"sales":2342616.71,"customer_share":0.2576,"sales_share":0.1714},{"group":"UK","segment":"Recientes, compran poco","customers":1055,"median_days_since":24,"median_orders":3,"median_gbp":713,"sales":855203.8,"customer_share":0.1983,"sales_share":0.0626},{"group":"UK","segment":"Ya no compran, compraban poco","customers":1794,"median_days_since":401,"median_orders":1,"median_gbp":250,"sales":527550.58,"customer_share":0.3373,"sales_share":0.0386},{"group":"Other","segment":"Mejores clientes","customers":117,"median_days_since":20,"median_orders":10,"median_gbp":5722,"sales":2190942.34,"customer_share":0.2281,"sales_share":0.8122},{"group":"Other","segment":"Se están yendo","customers":144,"median_days_since":181.5,"median_orders":3,"median_gbp":1640,"sales":342212.36,"customer_share":0.2807,"sales_share":0.1269},{"group":"Other","segment":"Recientes, compran poco","customers":105,"median_days_since":22,"median_orders":2,"median_gbp":795,"sales":99287.53,"customer_share":0.2047,"sales_share":0.0368},{"group":"Other","segment":"Ya no compran, compraban poco","customers":147,"median_days_since":367,"median_orders":1,"median_gbp":360,"sales":65198.62,"customer_share":0.2865,"sales_share":0.0242}],"products":[{"period":"all","group":"all","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":25028,"net_sales":314045},{"period":"all","group":"all","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":91082,"net_sales":251782},{"period":"all","group":"all","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":95963,"net_sales":180512},{"period":"all","group":"all","stock":"47566","description":"PARTY BUNTING","units":27915,"net_sales":147080},{"period":"all","group":"all","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":79571,"net_sales":128550},{"period":"all","group":"all","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":34494,"net_sales":116299},{"period":"all","group":"all","stock":"79321","description":"CHILLI LIGHTS","units":15696,"net_sales":79905},{"period":"all","group":"all","stock":"22197","description":"SMALL POPCORN HOLDER","units":87695,"net_sales":78904},{"period":"all","group":"all","stock":"22386","description":"JUMBO BAG PINK POLKADOT","units":38955,"net_sales":75458},{"period":"all","group":"all","stock":"84347","description":"ROTATING SILVER ANGELS T-LIGHT HLDR","units":22028,"net_sales":70970},{"period":"all","group":"UK","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":20663,"net_sales":264175},{"period":"all","group":"UK","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":83479,"net_sales":231785},{"period":"all","group":"UK","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":86815,"net_sales":164057},{"period":"all","group":"UK","stock":"47566","description":"PARTY BUNTING","units":25870,"net_sales":138236},{"period":"all","group":"UK","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":73799,"net_sales":119449},{"period":"all","group":"UK","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":33499,"net_sales":113571},{"period":"all","group":"UK","stock":"79321","description":"CHILLI LIGHTS","units":15483,"net_sales":78822},{"period":"all","group":"UK","stock":"22197","description":"SMALL POPCORN HOLDER","units":81751,"net_sales":74253},{"period":"all","group":"UK","stock":"84347","description":"ROTATING SILVER ANGELS T-LIGHT HLDR","units":20875,"net_sales":68300},{"period":"all","group":"UK","stock":"22386","description":"JUMBO BAG PINK POLKADOT","units":34692,"net_sales":67742},{"period":"all","group":"Other","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":4365,"net_sales":49870},{"period":"all","group":"Other","stock":"22326","description":"ROUND SNACK BOXES SET OF4 WOODLAND","units":11621,"net_sales":31383},{"period":"all","group":"Other","stock":"23084","description":"RABBIT NIGHT LIGHT","units":15478,"net_sales":28862},{"period":"all","group":"Other","stock":"21731","description":"RED TOADSTOOL LED NIGHT LIGHT","units":14255,"net_sales":21995},{"period":"all","group":"Other","stock":"22629","description":"SPACEBOY LUNCH BOX","units":12041,"net_sales":20924},{"period":"all","group":"Other","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":7603,"net_sales":19997},{"period":"all","group":"Other","stock":"22328","description":"ROUND SNACK BOXES SET OF 4 FRUITS","units":7118,"net_sales":19124},{"period":"all","group":"Other","stock":"22630","description":"DOLLY GIRL LUNCH BOX","units":10906,"net_sales":18752},{"period":"all","group":"Other","stock":"84997D","description":"PINK 3 PIECE MINI DOTS CUTLERY SET","units":5069,"net_sales":18530},{"period":"all","group":"Other","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":9148,"net_sales":16455},{"period":"y2010","group":"all","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":13990,"net_sales":175912},{"period":"y2010","group":"all","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":52696,"net_sales":144697},{"period":"y2010","group":"all","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":47061,"net_sales":85607},{"period":"y2010","group":"all","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":41002,"net_sales":66093},{"period":"y2010","group":"all","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":14625,"net_sales":51403},{"period":"y2010","group":"all","stock":"47566","description":"PARTY BUNTING","units":10029,"net_sales":49456},{"period":"y2010","group":"all","stock":"84347","description":"ROTATING SILVER ANGELS T-LIGHT HLDR","units":13004,"net_sales":46929},{"period":"y2010","group":"all","stock":"48138","description":"DOORMAT UNION FLAG","units":6502,"net_sales":42842},{"period":"y2010","group":"all","stock":"21843","description":"RED RETROSPOT CAKE STAND","units":3646,"net_sales":38315},{"period":"y2010","group":"all","stock":"20685","description":"DOORMAT RED RETROSPOT","units":5476,"net_sales":37500},{"period":"y2010","group":"UK","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":12142,"net_sales":154876},{"period":"y2010","group":"UK","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":47781,"net_sales":131874},{"period":"y2010","group":"UK","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":42139,"net_sales":77050},{"period":"y2010","group":"UK","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":37900,"net_sales":61235},{"period":"y2010","group":"UK","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":14323,"net_sales":50544},{"period":"y2010","group":"UK","stock":"47566","description":"PARTY BUNTING","units":9274,"net_sales":46307},{"period":"y2010","group":"UK","stock":"84347","description":"ROTATING SILVER ANGELS T-LIGHT HLDR","units":12712,"net_sales":46185},{"period":"y2010","group":"UK","stock":"48138","description":"DOORMAT UNION FLAG","units":6196,"net_sales":40756},{"period":"y2010","group":"UK","stock":"21621","description":"VINTAGE UNION JACK BUNTING","units":3947,"net_sales":34344},{"period":"y2010","group":"UK","stock":"85099F","description":"JUMBO BAG STRAWBERRY","units":18237,"net_sales":33651},{"period":"y2010","group":"Other","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":1848,"net_sales":21037},{"period":"y2010","group":"Other","stock":"22326","description":"ROUND SNACK BOXES SET OF4 WOODLAND","units":5194,"net_sales":14094},{"period":"y2010","group":"Other","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":4915,"net_sales":12822},{"period":"y2010","group":"Other","stock":"22328","description":"ROUND SNACK BOXES SET OF 4 FRUITS","units":4701,"net_sales":12416},{"period":"y2010","group":"Other","stock":"21731","description":"RED TOADSTOOL LED NIGHT LIGHT","units":7688,"net_sales":11850},{"period":"y2010","group":"Other","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":4922,"net_sales":8557},{"period":"y2010","group":"Other","stock":"20685","description":"DOORMAT RED RETROSPOT","units":1239,"net_sales":8125},{"period":"y2010","group":"Other","stock":"20914","description":"SET/5 RED RETROSPOT LID GLASS BOWLS","units":2838,"net_sales":7548},{"period":"y2010","group":"Other","stock":"84997D","description":"PINK 3 PIECE MINI DOTS CUTLERY SET","units":2057,"net_sales":7273},{"period":"y2010","group":"Other","stock":"22629","description":"SPACEBOY LUNCH BOX","units":3880,"net_sales":6834},{"period":"y2011","group":"all","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":11038,"net_sales":138133},{"period":"y2011","group":"all","stock":"47566","description":"PARTY BUNTING","units":17769,"net_sales":97036},{"period":"y2011","group":"all","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":32040,"net_sales":89993},{"period":"y2011","group":"all","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":45132,"net_sales":88205},{"period":"y2011","group":"all","stock":"23084","description":"RABBIT NIGHT LIGHT","units":30631,"net_sales":66662},{"period":"y2011","group":"all","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":33935,"net_sales":54847},{"period":"y2011","group":"all","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":16509,"net_sales":54732},{"period":"y2011","group":"all","stock":"22502","description":"PICNIC BASKET WICKER SMALL","units":1688,"net_sales":49903},{"period":"y2011","group":"all","stock":"22197","description":"SMALL POPCORN HOLDER","units":53709,"net_sales":48354},{"period":"y2011","group":"all","stock":"79321","description":"CHILLI LIGHTS","units":8632,"net_sales":46240},{"period":"y2011","group":"UK","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":8521,"net_sales":109299},{"period":"y2011","group":"UK","stock":"47566","description":"PARTY BUNTING","units":16483,"net_sales":91360},{"period":"y2011","group":"UK","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":30012,"net_sales":84535},{"period":"y2011","group":"UK","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":41026,"net_sales":80541},{"period":"y2011","group":"UK","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":15822,"net_sales":52881},{"period":"y2011","group":"UK","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":31401,"net_sales":50833},{"period":"y2011","group":"UK","stock":"22502","description":"PICNIC BASKET WICKER SMALL","units":1527,"net_sales":49080},{"period":"y2011","group":"UK","stock":"22197","description":"SMALL POPCORN HOLDER","units":50449,"net_sales":45804},{"period":"y2011","group":"UK","stock":"79321","description":"CHILLI LIGHTS","units":8484,"net_sales":45479},{"period":"y2011","group":"UK","stock":"23084","description":"RABBIT NIGHT LIGHT","units":15153,"net_sales":37799},{"period":"y2011","group":"Other","stock":"23084","description":"RABBIT NIGHT LIGHT","units":15478,"net_sales":28862},{"period":"y2011","group":"Other","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":2517,"net_sales":28834},{"period":"y2011","group":"Other","stock":"22326","description":"ROUND SNACK BOXES SET OF4 WOODLAND","units":6427,"net_sales":17289},{"period":"y2011","group":"Other","stock":"22629","description":"SPACEBOY LUNCH BOX","units":8161,"net_sales":14090},{"period":"y2011","group":"Other","stock":"22630","description":"DOLLY GIRL LUNCH BOX","units":7127,"net_sales":12189},{"period":"y2011","group":"Other","stock":"84997D","description":"PINK 3 PIECE MINI DOTS CUTLERY SET","units":2688,"net_sales":10145},{"period":"y2011","group":"Other","stock":"21731","description":"RED TOADSTOOL LED NIGHT LIGHT","units":6151,"net_sales":9487},{"period":"y2011","group":"Other","stock":"23245","description":"SET OF 3 REGENCY CAKE TINS","units":1864,"net_sales":8336},{"period":"y2011","group":"Other","stock":"22720","description":"SET OF 3 CAKE TINS PANTRY DESIGN","units":1735,"net_sales":7933},{"period":"y2011","group":"Other","stock":"22554","description":"PLASTERS IN TIN WOODLAND ANIMALS","units":4940,"net_sales":7729},{"period":"last12","group":"all","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":12604,"net_sales":159153},{"period":"last12","group":"all","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":35067,"net_sales":98831},{"period":"last12","group":"all","stock":"47566","description":"PARTY BUNTING","units":17870,"net_sales":97325},{"period":"last12","group":"all","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":46177,"net_sales":90002},{"period":"last12","group":"all","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":16874,"net_sales":57069},{"period":"last12","group":"all","stock":"23084","description":"RABBIT NIGHT LIGHT","units":26340,"net_sales":57058},{"period":"last12","group":"all","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":34968,"net_sales":56657},{"period":"last12","group":"all","stock":"79321","description":"CHILLI LIGHTS","units":9761,"net_sales":51113},{"period":"last12","group":"all","stock":"22502","description":"PICNIC BASKET WICKER SMALL","units":1862,"net_sales":51024},{"period":"last12","group":"all","stock":"22197","description":"SMALL POPCORN HOLDER","units":50241,"net_sales":45568},{"period":"last12","group":"UK","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":10087,"net_sales":130252},{"period":"last12","group":"UK","stock":"85123A","description":"WHITE HANGING HEART T-LIGHT HOLDER","units":33027,"net_sales":93338},{"period":"last12","group":"UK","stock":"47566","description":"PARTY BUNTING","units":16573,"net_sales":91603},{"period":"last12","group":"UK","stock":"85099B","description":"JUMBO BAG RED RETROSPOT","units":42048,"net_sales":82301},{"period":"last12","group":"UK","stock":"22086","description":"PAPER CHAIN KIT 50'S CHRISTMAS","units":16181,"net_sales":55201},{"period":"last12","group":"UK","stock":"84879","description":"ASSORTED COLOUR BIRD ORNAMENT","units":32266,"net_sales":52359},{"period":"last12","group":"UK","stock":"79321","description":"CHILLI LIGHTS","units":9609,"net_sales":50331},{"period":"last12","group":"UK","stock":"22502","description":"PICNIC BASKET WICKER SMALL","units":1701,"net_sales":50201},{"period":"last12","group":"UK","stock":"22197","description":"SMALL POPCORN HOLDER","units":46915,"net_sales":42949},{"period":"last12","group":"UK","stock":"22386","description":"JUMBO BAG PINK POLKADOT","units":18490,"net_sales":36854},{"period":"last12","group":"Other","stock":"22423","description":"REGENCY CAKESTAND 3 TIER","units":2517,"net_sales":28900},{"period":"last12","group":"Other","stock":"23084","description":"RABBIT NIGHT LIGHT","units":13577,"net_sales":25449},{"period":"last12","group":"Other","stock":"22326","description":"ROUND SNACK BOXES SET OF4 WOODLAND","units":6665,"net_sales":17953},{"period":"last12","group":"Other","stock":"22629","description":"SPACEBOY LUNCH BOX","units":8272,"net_sales":14287},{"period":"last12","group":"Other","stock":"22630","description":"DOLLY GIRL LUNCH BOX","units":7137,"net_sales":12208},{"period":"last12","group":"Other","stock":"22328","description":"ROUND SNACK BOXES SET OF 4 FRUITS","units":3899,"net_sales":10484},{"period":"last12","group":"Other","stock":"21731","description":"RED TOADSTOOL LED NIGHT LIGHT","units":6572,"net_sales":10124},{"period":"last12","group":"Other","stock":"84997D","description":"PINK 3 PIECE MINI DOTS CUTLERY SET","units":2688,"net_sales":10110},{"period":"last12","group":"Other","stock":"23245","description":"SET OF 3 REGENCY CAKE TINS","units":1811,"net_sales":8112},{"period":"last12","group":"Other","stock":"22554","description":"PLASTERS IN TIN WOODLAND ANIMALS","units":5094,"net_sales":7983}],"top20_share":0.7671,"customers":5832,"method":"ARIMA + yearly waves","mape":12.3}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const RANGES = {all:["2009-12-01","2011-12-09"],y2010:["2010-01-01","2010-12-31"],y2011:["2011-01-01","2011-12-09"],last12:["2010-12-01","2011-11-30"]};
+const gbp = v => "£" + Math.round(v).toLocaleString("en-GB");
+const short = v => v >= 1e6 ? "£" + (v/1e6).toFixed(2) + "M" : v >= 1e3 ? "£" + Math.round(v/1e3) + "k" : "£" + Math.round(v);
+const pct = v => (100*v).toFixed(1) + "%";
+const day = s => new Date(s + "T00:00:00Z");
+const fmtDay = s => day(s).toLocaleDateString("es",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+// theme toggle
+const root = document.documentElement, media = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : media.matches;
+const label = () => $("theme").textContent = isDark() ? "Modo claro" : "Modo oscuro";
+$("theme").onclick = () => { root.dataset.theme = isDark() ? "light" : "dark"; try{localStorage.setItem("theme", root.dataset.theme)}catch(e){} label(); };
+media.addEventListener("change", label); label();
+
+// tooltip
+const tip = $("tip");
+function showTip(text, x, y){ tip.textContent = text; tip.hidden = false;
+  tip.style.left = Math.max(4, Math.min(x + 12, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = Math.max(4, y - tip.offsetHeight - 10) + "px"; }
+const hideTip = () => tip.hidden = true;
+addEventListener("scroll", hideTip, {passive:true});
+function hoverables(box){
+  box.querySelectorAll("[data-tip]").forEach(el => {
+    el.onpointermove = e => showTip(el.dataset.tip, e.clientX, e.clientY);
+    el.onpointerleave = el.onblur = hideTip;
+    el.onfocus = () => { const r = el.getBoundingClientRect(); showTip(el.dataset.tip, r.left, r.top); };
+  });
+}
+function table(id, head, rows){
+  $(id).innerHTML = "<table><thead><tr>" + head.map(h => "<th>" + h + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map(r => "<tr>" + r.map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+}
+const value = (row, g) => g === "UK" ? row.uk : g === "Other" ? row.other : row.uk + row.other;
+
+function niceStep(max){ const p = 10 ** Math.floor(Math.log10(max/4)); return [1,2,2.5,5,10].map(m => m*p).find(s => max/s <= 4.5); }
+
+function salesChart(g, p){
+  const [from, to] = RANGES[p];
+  const rows = D.weekly.filter(w => w.week >= from && w.week <= to);
+  const withFc = g === "all" && to === "2011-12-09";
+  const fc = withFc ? D.forecast : [];
+  $("salesNote").textContent = withFc ? "Solo semanas completas, más un pronóstico de 12 semanas (error promedio de " + D.mape + "% en la prueba)."
+    : g === "all" ? "Solo semanas completas. Elige todo el periodo o 2011 para ver el pronóstico."
+    : "Solo semanas completas. El pronóstico es para todos los países juntos.";
+  $("salesLegend").innerHTML = '<span><i style="background:var(--series-1)"></i>Ventas reales</span>' + (withFc ?
+    '<span><i style="background:var(--series-2)"></i>Pronóstico</span><span><i style="background:var(--series-2);opacity:.4"></i>Rango de 80%</span><span><i style="background:var(--series-2);opacity:.18"></i>Rango de 95%</span>' : "");
+  $("fcDetails").hidden = !withFc;
+
+  const pts = rows.map(r => ({w:r.week, v:value(r,g)})).concat(fc.map(f => ({w:f.week, f})));
+  const box = $("sales"), W = box.clientWidth, H = W < 600 ? 220 : 260, L = 48, R = 8, T = 10, B = 24;
+  const max = Math.max(...pts.map(d => d.f ? d.f.hi95 : d.v)), step = niceStep(max), top = Math.ceil(max/step)*step;
+  const t0 = day(pts[0].w), t1 = day(pts[pts.length-1].w);
+  const x = w => L + (day(w) - t0) / (t1 - t0) * (W - L - R);
+  const y = v => T + (1 - v/top) * (H - T - B);
+  let s = "";
+  for(let v = 0; v <= top; v += step) s += `<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v ? short(v) : "0"}</text>`;
+  const ticks = []; let last = "";
+  pts.forEach(d => { const m = d.w.slice(0,7); if(m !== last){ ticks.push(d.w); last = m; } });
+  const every = Math.ceil(ticks.length / Math.max(2, Math.floor((W-L)/80)));
+  ticks.filter((_,i) => i % every === 0).forEach(w => { if(x(w) < W - 30) s += `<text x="${x(w)}" y="${H-6}">${day(w).toLocaleDateString("es",{month:"short",year:"2-digit",timeZone:"UTC"})}</text>`; });
+  if(fc.length){
+    const band = (lo, hi, o) => `<path fill="var(--series-2)" opacity="${o}" d="M${fc.map(f => x(f.week)+","+y(f[hi])).join("L")}L${fc.slice().reverse().map(f => x(f.week)+","+y(f[lo])).join("L")}Z"/>`;
+    s += band("lo95","hi95",.16) + band("lo80","hi80",.3);
+    s += `<polyline fill="none" stroke="var(--series-2)" stroke-width="2" points="${fc.map(f => x(f.week)+","+y(f.mean)).join(" ")}"/>`;
+  }
+  s += `<polyline fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" points="${rows.map(r => x(r.week)+","+y(value(r,g))).join(" ")}"/>`;
+  s += `<line id="cross" class="grid" y1="${T}" y2="${H-B}" style="stroke:var(--muted)" visibility="hidden"/><circle id="dot" r="4" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="Ventas netas por semana. Usa las flechas izquierda y derecha para leer cada semana.">${s}</svg>`;
+
+  const svg = box.firstChild, cross = svg.querySelector("#cross"), dot = svg.querySelector("#dot");
+  let at = pts.length - 1;
+  function mark(i){
+    at = Math.max(0, Math.min(pts.length-1, i));
+    const d = pts[at], v = d.f ? d.f.mean : d.v, r = svg.getBoundingClientRect();
+    cross.setAttribute("x1", x(d.w)); cross.setAttribute("x2", x(d.w)); cross.setAttribute("visibility","visible");
+    dot.setAttribute("cx", x(d.w)); dot.setAttribute("cy", y(v)); dot.setAttribute("fill", d.f ? "var(--series-2)" : "var(--series-1)"); dot.setAttribute("visibility","visible");
+    showTip("Semana del " + fmtDay(d.w) + "\n" + (d.f ? "Pronóstico " + gbp(v) + "\n80%: " + gbp(d.f.lo80) + " a " + gbp(d.f.hi80) + "\n95%: " + gbp(d.f.lo95) + " a " + gbp(d.f.hi95) : "Ventas " + gbp(v)), r.left + x(d.w), r.top + y(v));
+  }
+  const off = () => { hideTip(); cross.setAttribute("visibility","hidden"); dot.setAttribute("visibility","hidden"); };
+  svg.onpointermove = svg.onpointerdown = e => { const px = e.clientX - svg.getBoundingClientRect().left;
+    let best = 0; pts.forEach((d,i) => { if(Math.abs(x(d.w)-px) < Math.abs(x(pts[best].w)-px)) best = i; }); mark(best); };
+  svg.onpointerleave = svg.onblur = off;
+  svg.onfocus = () => mark(at);
+  svg.onkeydown = e => { if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.preventDefault(); mark(at + (e.key === "ArrowLeft" ? -1 : 1)); } };
+
+  table("salesTable", ["Mes","Ventas netas"], D.monthly.filter(m => m.month >= from.slice(0,7) && m.month <= to.slice(0,7))
+    .map(m => [m.month + (m.complete ? "" : " (al 9 dic)"), gbp(value(m,g))]));
+  table("fcTable", ["Semana","Pronóstico","Rango de 80%","Rango de 95%"], D.forecast.map(f => [f.week, gbp(f.mean), gbp(f.lo80)+" a "+gbp(f.hi80), gbp(f.lo95)+" a "+gbp(f.hi95)]));
+}
+
+// rounded at the data end only
+const bar = (x, y, w, h, color) => { const r = Math.min(4, w); return `<path fill="${color}" d="M${x},${y}h${w-r}q${r},0 ${r},${r}v${h-2*r}q0,${r} ${-r},${r}h${r-w}Z"/>`; };
+
+function segmentChart(g){
+  const rows = D.segments.filter(r => r.group === g);
+  const box = $("segments"), W = box.clientWidth, row = 62, H = rows.length*row;
+  const max = Math.max(...rows.flatMap(r => [r.customer_share, r.sales_share]));
+  const s = rows.map((r,i) => {
+    const y = i*row, w = v => Math.max(2, v/max*(W-52));
+    return `<g tabindex="0" data-tip="${esc(r.segment + "\n" + r.customers.toLocaleString("en-GB") + " clientes (" + pct(r.customer_share) + ")\n" + pct(r.sales_share) + " de sus ventas\nMediana: " + r.median_orders + " pedidos, " + gbp(r.median_gbp) + "\nÚltimo pedido: " + r.median_days_since + " días antes del final")}">
+      <rect width="${W}" height="${row}" y="${y}" fill="transparent"/>
+      <text class="v" x="0" y="${y+16}">${esc(r.segment)}</text>
+      ${bar(0, y+22, w(r.customer_share), 14, "var(--series-1)")}<text class="v" x="${w(r.customer_share)+6}" y="${y+33}">${Math.round(100*r.customer_share)}%</text>
+      ${bar(0, y+38, w(r.sales_share), 14, "var(--series-2)")}<text class="v" x="${w(r.sales_share)+6}" y="${y+49}">${Math.round(100*r.sales_share)}%</text></g>`;
+  }).join("");
+  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Grupos de clientes">${s}</svg>`;
+  hoverables(box);
+  table("segTable", ["Grupo","Clientes","Parte","Parte de ventas","Pedidos (mediana)","Gasto (mediana)","Días sin comprar"],
+    rows.map(r => [r.segment, r.customers.toLocaleString("en-GB"), pct(r.customer_share), pct(r.sales_share), r.median_orders, gbp(r.median_gbp), r.median_days_since]));
+}
+
+function productChart(g, p){
+  const rows = D.products.filter(r => r.group === g && r.period === p);
+  const box = $("products"), W = box.clientWidth, row = 38, H = rows.length*row;
+  const max = Math.max(...rows.map(r => r.net_sales)), chars = Math.floor((W-60)/8);
+  const s = rows.map((r,i) => {
+    const y = i*row, w = Math.max(2, r.net_sales/max*(W-58));
+    const name = r.description.length > chars ? r.description.slice(0, chars-1) + "…" : r.description;
+    return `<g tabindex="0" data-tip="${esc(r.description + "\nCódigo " + r.stock + "\n" + gbp(r.net_sales) + ", " + r.units.toLocaleString("en-GB") + " unidades")}">
+      <rect width="${W}" height="${row}" y="${y}" fill="transparent"/>
+      <text class="v" x="0" y="${y+14}">${esc(name)}</text>
+      ${bar(0, y+20, w, 11, "var(--series-1)")}<text x="${w+6}" y="${y+30}">${short(r.net_sales)}</text></g>`;
+  }).join("");
+  box.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Productos con más ventas">${s}</svg>`;
+  hoverables(box);
+  table("prodTable", ["Producto","Unidades","Ventas netas"], rows.map(r => [r.description, r.units.toLocaleString("en-GB"), gbp(r.net_sales)]));
+}
+
+function figures(g, p){
+  const [from, to] = RANGES[p];
+  const m = D.monthly.filter(r => r.month >= from.slice(0,7) && r.month <= to.slice(0,7));
+  const sales = m.reduce((a,r) => a + value(r,g), 0);
+  const orders = m.reduce((a,r) => a + (g === "UK" ? r.uk_orders : g === "Other" ? r.other_orders : r.uk_orders + r.other_orders), 0);
+  $("figures").innerHTML = [[short(sales),"Ventas netas"],[orders.toLocaleString("en-GB"),"Pedidos"],[gbp(sales/orders),"Venta neta por pedido"],
+    [pct(D.top20_share),"De las ventas viene del 20% de clientes que más compra (todo el periodo, clientes con código)"]]
+    .map(f => "<div><b>" + f[0] + "</b><span>" + f[1] + "</span></div>").join("");
+}
+
+function draw(){
+  const g = $("group").value, p = $("period").value;
+  hideTip(); figures(g,p); salesChart(g,p); segmentChart(g); productChart(g,p);
+}
+$("group").onchange = $("period").onchange = draw;
+let width = innerWidth, timer;
+addEventListener("resize", () => { if(innerWidth === width) return; width = innerWidth; clearTimeout(timer); timer = setTimeout(draw, 120); });
+draw();
+</script>
+</body>
+</html>

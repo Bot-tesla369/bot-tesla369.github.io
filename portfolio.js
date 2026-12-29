@@ -42,7 +42,7 @@ const dots = $("#dots");
 const notes = {
   map: `Miami-Dade, Florida: ${hero.total.toLocaleString("en")} businesses from public sources. Each dot is about ${DOT_BUSINESSES} businesses.`,
   types: `The same businesses, cleaned and counted by type. Each dot is about ${DOT_BUSINESSES} businesses.`,
-  weeks: `New licences each week, found by an automatic check. Each dot is about ${DOT_LICENCES} licences. The tall column is 1 October, when the licence year starts.`,
+  weeks: `New licences by week, found by an automated check. Each dot is about ${DOT_LICENCES} licences. The tall column is 1 October, when the licence year starts.`,
 };
 let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
